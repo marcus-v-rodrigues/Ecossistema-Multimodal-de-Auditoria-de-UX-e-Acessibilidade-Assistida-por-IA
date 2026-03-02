@@ -37,24 +37,34 @@ O planejamento para as etapas subsequentes visa transitar da \sigla{PoC}{Prova d
 
 \section{Cronograma de Execução}
 
-Para o cumprimento do cronograma acadêmico e a finalização da dissertação, as etapas restantes foram distribuídas conforme a Tabela \ref{tab:cronograma_defesa}. O planejamento baseia-se em uma progressão lógica que prioriza a segurança ética e a robustez técnica antes da coleta de dados em larga escala.
+O cronograma deste trabalho foi estruturado em duas grandes fases: a consolidação da infraestrutura técnica e a validação empírica com usuários. Até o presente momento, a pesquisa concluiu com sucesso a implementação do ecossistema \textit{UX Auditor}, incluindo os módulos de captura, ingestão assíncrona e o motor de análise multimodal.
 
-As atividades previstas para cada período são detalhadas a seguir:
+As atividades previstas para o ciclo completo, incluindo as etapas remanescentes, são detalhadas a seguir:
+
 \begin{itemize}
+    \item \textbf{Concluído (Desenvolvimento e Prova de Conceito):} Consolidação da infraestrutura técnica crítica e validação da integração funcional entre os componentes do ecossistema. Esta etapa compreendeu:
+    \begin{itemize}
+        \item \textbf{UX Auditor Extension:} Implementação do mecanismo de captura passiva não intrusiva em TypeScript, utilizando a biblioteca \textit{rrweb} e a API \textit{MutationObserver} para o registro de mutações do DOM e eventos cinemáticos sem gravação de vídeo;
+        \item \textbf{UX Auditor API:} Desenvolvimento da espinha dorsal de processamento em Python (FastAPI), utilizando uma arquitetura orientada a eventos com RabbitMQ para ingestão assíncrona e armazenamento de sessões volumosas em MinIO (S3);
+        \item \textbf{Janus-IDP:} Estabelecimento da autoridade de identidade e segurança do ecossistema, provendo autenticação centralizada (SSO) via protocolos OIDC e OAuth 2.0 com fluxo PKCE e criptografia RS256 para proteção de dados sensíveis;
+        \item \textbf{UX Auditor Dashboard:} Construção da plataforma analítica em React/Next.js para reconstrução de sessões via \textit{rrweb-player} e visualização de \textit{insights} psicométricos, como níveis de frustração e carga cognitiva;
+        \item \textbf{Motor Semântico (PoC):} Integração bem-sucedida com o modelo \textit{NousResearch Hermes 405B}, validando a identificação de barreiras de acessibilidade e a geração de sugestões de código para \textit{Self-Healing UI}.
+    \end{itemize}
     \item \textbf{Mês 1 - Mês 2 (Aprovação e Recrutamento):} Finalização dos trâmites administrativos junto ao \sigla{CEP}{Comitê de Ética em Pesquisa} e início do recrutamento de especialistas e profissionais através de listas de discussão nacionais e técnica \textit{snowball};
-    \item \textbf{Mês 2 - Mês 4 (Coleta de Dados Multimétodos):} Execução simultânea do \textit{survey} nacional e das entrevistas semiestruturadas. Início das sessões de inspeção heurística e dos testes de usabilidade em ambiente controlado, garantindo a triangulação de dados qualitativos e quantitativos;
-    \item \textbf{Mês 4 - Mês 5 (Análise e Refinamento de IA):} Processamento dos dados coletados para calibração dos modelos preditivos (\sigla{LSTMs}{\textit{Long Short-Term Memory}} e \sigla{GNNs}{\textit{Graph Neural Networks}}) e do motor semântico (\sigla{LLMs}{Grandes Modelos de Linguagem}). Consolidação do índice $S_{GQUX}$ com base nos pesos derivados do método \sigla{AHP}{\textit{Analytic Hierarchy Process}};
-    \item \textbf{Mês 5 - Mês 6 (Escrita e Produção Científica):} Redação dos capítulos de resultados e discussão da dissertação, além da submissão de artigos científicos para periódicos e conferências de alto impacto (Qualis A);
-    \item \textbf{Mês 7 - Mês 8 (Qualificação e Defesa):} Realização do exame de qualificação, incorporação das sugestões da banca examinadora e finalização da defesa pública de Mestrado.
+    \item \textbf{Mês 2 - Mês 4 (Coleta de Dados Multimétodos):} Execução simultânea do \textit{survey} nacional, entrevistas semiestruturadas, inspeção heurística e testes de usabilidade controlados;
+    \item \textbf{Mês 4 - Mês 5 (Análise e Refinamento de IA):} Calibração dos modelos preditivos (\sigla{LSTMs}{\textit{Long Short-Term Memory}} e \sigla{GNNs}{\textit{Graph Neural Networks}}) e consolidação do índice $S_{GQUX}$ via método \sigla{AHP}{\textit{Analytic Hierarchy Process}};
+    \item \textbf{Mês 5 - Mês 6 (Escrita e Produção Científica):} Redação dos capítulos de resultados, discussão e submissão de artigos para periódicos de alto impacto \cite{1115};
+    \item \textbf{Mês 7 - Mês 8 (Qualificação e Defesa):} Realização do exame de qualificação, ajustes finais e defesa pública de Mestrado.
 \end{itemize}
 
 \begin{table}[h!]
 \centering
-\caption{Cronograma de atividades remanescentes até a defesa.}
-\label{tab:cronograma_defesa}
+\caption{Cronograma geral de atividades: do desenvolvimento à defesa.}
+\label{tab:cronograma_geral}
 \begin{tabular}{l|c}
 \hline
-\textbf{Etapa / Atividade} & \textbf{Período Estimado} \\ \hline
+\textbf{Etapa / Atividade} & \textbf{Período / Status} \\ \hline
+Desenvolvimento da Infraestrutura e Prova de Conceito (PoC) & \textbf{Concluído} \\ \hline
 Aprovação Final pelo \sigla{CEP}{Comitê de Ética em Pesquisa} e Recrutamento & Mês 1 - Mês 2 \\ \hline
 Coleta de Dados (\textit{Surveys} e Testes de Usabilidade) & Mês 2 - Mês 4 \\ \hline
 Análise Integrada de Dados e Refinamento da IA & Mês 4 - Mês 5 \\ \hline
@@ -64,6 +74,30 @@ Qualificação e Ajustes Finais & Mês 7 \\ \hline
 \end{tabular}
 \end{table}
 
-%%adicionar uma subseção falando sobre os veículos que deseja enviar artigos, nacionais e internacionais.
+\subsection{Planejamento de Publicações e Veículos de Disseminação}
 
-%%Adicionar os subseção sobre ameaças à validade do trabalho.
+Com o objetivo de submeter os avanços tecnológicos e os resultados experimentais deste ecossistema à revisão por pares, estabeleceu-se um cronograma de publicações focado em veículos de alta relevância na área de \sigla{IHC}{Interação Humano-Computador}. A estratégia de disseminação divide-se em dois eixos:
+
+\subsubsection{Veículos Nacionais (Validação de IHC e Contexto Brasileiro)}
+\begin{itemize}
+    \item \textbf{Simpósio Brasileiro de Interação Humano-Computador (IHC):} Este fórum será o alvo para a publicação dos resultados da validação empírica do ecossistema. O foco será confrontar os diagnósticos gerados automaticamente pela IA com os métodos tradicionais de inspeção manual e automática, permitindo medir a precisão do sistema em identificar barreiras de acessibilidade em cenários de uso real.
+    \item \textbf{Journal on Interactive Systems (JIS):} Destinado a uma publicação consolidada que apresente a arquitetura completa e integrada do ecossistema UX Auditor. O foco inclui a engenharia do fluxo de dados assíncrono, detalhando a ingestão de telemetria via RabbitMQ e a persistência otimizada em sistemas de armazenamento de objetos (S3/MinIO) e bancos de dados relacionais. Será explorada a operacionalização do \textit{Client-Side Masking}, demonstrando como o sistema ofusca dados sensíveis diretamente no navegador para garantir a privacidade por design e a conformidade com a \sigla{LGPD}{Lei Geral de Proteção de Dados}.
+\end{itemize}
+
+\subsubsection{Veículos Internacionais (Inovação Técnica e Inteligência Computacional)}
+\begin{itemize}
+	\item \textbf{INTERACT (IFIP Conference on Human-Computer Interaction):} Veículo prioritário para a disseminação do Motor Semântico e da infraestrutura de monitoramento passivo. O trabalho descreverá como a captura de mutações do DOM e telemetria cinemática permite a reconstrução fiel de sessões de uso com fidelidade de pixel e baixo consumo de banda, eliminando a necessidade de gravação de vídeo. Além da reconstrução técnica, será detalhada a camada de tradução semântica que converte logs de eventos brutos em diagnósticos qualitativos de IHC em tempo de execução (\textit{runtime}). A submissão enfatizará a arquitetura orientada a eventos e o processamento assíncrono via mensageria, demonstrando como o ecossistema escala a auditoria de interfaces dinâmicas sem interferir na performance do cliente.
+	\item \textbf{International Journal of Human-Computer Interaction (IJHCI):} Alvo para o artigo de maior densidade analítica e rigor científico do projeto, focando na camada de inteligência computacional e inferência psicométrica. O trabalho detalhará a formalização matemática dos scores de experiência (frustração, confusão e eficácia) e a implementação de arquiteturas de redes neurais profundas, como \sigla{LSTMs}{\textit{Long Short-Term Memory}} e \sigla{GNNs}{\textit{Graph Neural Networks}}, para a predição de estados de sobrecarga cognitiva em tempo real. A submissão explorará como a topologia do DOM, modelada como um grafo, permite identificar gargalos estruturais invisíveis a validadores estáticos. Além disso, será discutida a integração do \sigla{LLM}{modelo de linguagem de larga escala} \textit{NousResearch Hermes 405B} no ecossistema, demonstrando a transmutação de micro-interações motoras e telemetria cinemática em indicadores centrais no humano (\textit{human-centric KPIs}) e narrativas qualitativas automatizadas. O artigo consolidará o UX Auditor como um instrumento de medição psicométrica digital, validando a eficácia das sugestões de correção de \textit{Self-Healing UI} para a mitigação de barreiras de acessibilidade detectadas autonomamente.
+\end{itemize}
+
+\clearpage
+\subsection{Ameaças à Validade}
+
+Apesar do rigor metodológico aplicado no desenvolvimento do ecossistema UX Auditor, certas limitações podem influenciar a generalização e a precisão dos resultados preliminares apresentados. As principais ameaças identificadas são segmentadas conforme as categorias de validade interna, externa e de constructo:
+
+\begin{itemize}
+    \item \textbf{Validade Interna (Viés de Desempenho):} Embora o uso da biblioteca rrweb e da \sigla{API}{\textit{Application Programming Interface}} MutationObserver vise a neutralidade tecnológica, o processamento de mutações do \sigla{DOM}{\textit{Document Object Model}} e a amostragem de eventos cinemáticos, como o \textit{throttling} de 50ms para movimentos de mouse, podem introduzir um \textit{overhead} residual no navegador. Esse fator pode alterar sutilmente o comportamento natural do participante durante tarefas de alta carga cognitiva.
+    \item \textbf{Validade Externa (Generalização Tecnológica):} O sistema foi projetado prioritariamente para aplicações dinâmicas como \sigla{SPA}{\textit{Single Page Applications}}. Sua eficácia em interfaces baseadas estritamente em renderização no servidor ou sistemas que utilizam excessivamente \textit{canvas} e \textit{iframes} complexos pode ser reduzida, uma vez que a serialização do \sigla{DOM}{\textit{Document Object Model}} pode não capturar a integridade visual completa nesses contextos específicos.
+    \item \textbf{Validade de Constructo (Inferência Psicométrica):} A tradução de microcomportamentos motores, como \textit{rage clicks} e hesitação, em estados de frustração ou carga cognitiva via modelos de \sigla{IA}{Inteligência Artificial} baseia-se em interpretações semânticas e heurísticas de \sigla{IHC}{Interação Humano-Computador}. Existe o risco de interpretações imprecisas onde uma exploração deliberada do usuário seja classificada erroneamente como desorientação pelo motor analítico.
+    \item \textbf{Validade de Conclusão (Privacidade vs. Precisão):} O protocolo de \textit{Client-Side Masking} e a técnica de anonimização progressiva, embora essenciais para a conformidade com a \sigla{LGPD}{Lei Geral de Proteção de Dados Pessoais}, podem ocultar contextos visuais ou textuais críticos. Essa ofuscação de \sigla{PII}{\textit{Personally Identifiable Information}} diretamente no navegador pode limitar a capacidade da \sigla{IA}{Inteligência Artificial} em identificar a causa raiz de certas barreiras de acessibilidade, impactando a precisão dos diagnósticos de \textit{Self-Healing}.
+\end{itemize}

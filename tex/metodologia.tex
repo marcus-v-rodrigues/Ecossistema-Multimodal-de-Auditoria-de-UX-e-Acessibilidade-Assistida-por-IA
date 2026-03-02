@@ -7,14 +7,6 @@ Esta seção descreve o percurso metodológico adotado para o desenvolvimento e 
 
 O fluxo metodológico do \textit{UX Auditor} foi estruturado para garantir a integridade, a procedência e a segurança dos dados desde a captura no navegador do usuário final até a etapa de inferência analítica no \textit{backend}. O processo é regido por uma arquitetura orientada a eventos (\textit{Event-Driven Architecture}), o que permite o desacoplamento entre a coleta e o processamento, conforme ilustrado na lógica de microsserviços implementada no repositório do projeto.
 
-% Diagrama da arquitetura geral do ecossistema
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=\textwidth]{images/arquitetura_ecossistema.png}
-    \caption{Visão geral da arquitetura distribuída do UX Auditor, ilustrando os principais componentes do ecossistema e suas interconexões. O diagrama apresenta o fluxo de dados desde a captura via extensão de navegador até o processamento analítico no backend, destacando a comunicação entre microsserviços.}
-    \label{fig:arquitetura_ecossistema}
-\end{figure}
-
 O ciclo de vida do dado dentro do ecossistema é segmentado em cinco fases macro:
 
 \begin{itemize}
@@ -275,7 +267,6 @@ A integração de bibliotecas \textit{headless} como \textit{Shadcn/ui} garante 
 O \textit{UX Auditor Dashboard} constitui a interface que permite fundir o rigor da reconstrução técnica com a inteligência analítica. O fluxo de informação, que transita de uma visão macro (Relatório Geral) para uma visão micro (\textit{Player} Detalhado), permite que o auditor realize uma triagem assistida. Neste modelo, a IA identifica o fenômeno, enquanto o \textit{dashboard} provê a evidência técnica irrefutável para a correção de falhas de acessibilidade e usabilidade \cite{shneiderman2016}.
 
 % ----------
-\clearpage
 \section{UX Auditor API}
 
 A \sigla{API}{\textit{Application Programming Interface}} \textit{UX Auditor} constitui a espinha dorsal de processamento e inteligência do sistema, atuando como o motor de \textit{backend} especializado na análise quantitativa e qualitativa da \sigla{UX}{\textit{User Experience}}. O sistema fundamenta-se em uma arquitetura orientada a serviços e processamento assíncrono, projetada para transformar \textit{logs} técnicos brutos de telemetria, capturados via protocolo \textit{rrweb}, em \textit{insights} semânticos e psicométricos acionáveis. Através da integração harmônica entre heurísticas determinísticas, algoritmos de Machine Learning e \sigla{LLMs}{\textit{Large Language Models}}, a \textit{API} provê uma infraestrutura resiliente para a automação de auditorias de interface, garantindo a integridade dos dados e a escalabilidade necessária para o tratamento de fluxos complexos de interação humana.
@@ -440,7 +431,6 @@ O fluxo de escrita utiliza uma lógica de Idempotência de Registro, assegurando
 PK_{UXAuditor} = UUID_{JanusIDP}
 \end{equation}
 
-\clearpage
 \subsection{Conclusão da Metodologia do UX Auditor API}
 
 A \textit{UX Auditor API} consolida-se como o núcleo de inteligência do ecossistema, transformando a volatilidade de eventos brutos de telemetria em conhecimento estruturado. Através de uma arquitetura híbrida que integra a previsibilidade das heurísticas, o rigor estatístico do \textit{Machine Learning} não supervisionado e a profundidade interpretativa dos \textit{LLMs}, o sistema transcende a coleta de dados para realizar uma auditoria semântica fundamentada. O \textit{backend} atua como um instrumento de medição psicométrica digital, permitindo a identificação da causa raiz das frustrações dos usuários baseada em evidências científicas de experiência.

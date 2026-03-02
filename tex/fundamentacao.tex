@@ -28,11 +28,11 @@ Diferente de testes laboratoriais que isolam o sujeito, o monitoramento \textit{
 
 Sob a ótica da IHC, a complexidade dessas interfaces reside na natureza efêmera e mutável dos estados do \sigla{DOM}{Document Object Model}. Diferente de páginas estáticas, os estados em uma SPA são frequentemente gerados por interações assíncronas, \textit{scripts} de terceiros e micro-interações que não deixam rastros em análises de código-fonte ou em inspeções de pré-implantação (\textit{pre-deployment}).
 
-\subsection{Auditoria de Caixa-Preta e Independência de Implementação}
+\subsection{Auditoria de Monitoramento Passivo e Independência de Implementação}
 
-A auditoria de ``caixa-preta'' (\textit{black-box auditing}) observa o sistema externamente através da camada de apresentação. Esta abordagem garante a neutralidade tecnológica, permitindo analisar aplicações dinâmicas como SPAs sem acesso ao código-fonte original.
+A auditoria de ``caixa-preta'' (\textit{Black-Box Auditing}) observa o sistema externamente através da camada de apresentação. Esta abordagem garante a neutralidade tecnológica, permitindo analisar aplicações dinâmicas como SPAs sem acesso ao código-fonte original.
 
-Métodos tradicionais de telemetria costumam ser intrusivos, exigindo alterações diretas no código-fonte que geram acoplamento tecnológico e ``poluição'' de software. A abordagem proposta utiliza \textit{Browser Agents} para realizar uma auditoria de ``caixa-preta'', garantindo a imparcialidade ao observar o sistema externamente, focando na visibilidade do status real entregue ao usuário.
+Métodos tradicionais de telemetria costumam ser intrusivos, exigindo alterações diretas no código-fonte que geram acoplamento tecnológico e ``poluição'' de software. A abordagem proposta utiliza \textit{Browser Agents} para realizar uma auditoria de monitoramento passivo, garantindo a imparcialidade ao observar o sistema externamente, focando na visibilidade do status real entregue ao usuário.
 
 Utilizando APIs de mutação (como o \texttt{MutationObserver}), o agente realiza uma captura passiva dos elementos da tela, permitindo a reconstrução semântica da sessão. Esta metodologia é eficaz para diagnosticar momentos em que a interface omite feedbacks visuais críticos, resultando em sobrecarga cognitiva. Ao atuar de forma independente, a auditoria consegue identificar o hiato entre a intenção do desenvolvedor e a percepção do usuário, garantindo que o modelo mental do mundo real seja respeitado, mesmo em ambientes digitais dinâmicos e propensos a erros.
 

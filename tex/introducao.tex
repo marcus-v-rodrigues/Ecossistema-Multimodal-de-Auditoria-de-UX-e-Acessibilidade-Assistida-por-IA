@@ -18,7 +18,7 @@ Além da análise técnica, a validação da experiência é reforçada por padr
 
 O objeto central desta pesquisa é a inferência automatizada da qualidade de requisitos estudados pela área de \sigla{IHC}{Interação Humano-Computador} em interfaces \textit{web}. A proposta foca em uma infraestrutura de monitoramento passivo, não intrusiva, (\textit{client-side only}), que opera por meio de injeção dinâmica de \textit{scripts}, através de uma extensão de navegador.
 
-Diferente de abordagens que exigem instrumentação prévia do código-fonte, o sistema realiza uma auditoria de ``caixa-preta'' (\textit{Black-box Testing}), garantindo a imparcialidade e a independência de implementação. Utilizando \sigla{API}{\textit{Application Programming Interface}} de mutação, como o \textit{MutationObserver}, o sistema busca reconstruir a experiência do usuário pela correlação semântica entre três pilares fundamentais:
+Diferente de abordagens que exigem instrumentação prévia do código-fonte, o sistema realiza uma auditoria de ``caixa-preta'' (\textit{Black-Box Auditing}), garantindo a imparcialidade e a independência de implementação. Utilizando \sigla{API}{\textit{Application Programming Interface}} de mutação, como o \textit{MutationObserver}, o sistema busca reconstruir a experiência do usuário pela correlação semântica entre três pilares fundamentais:
 
 \begin{itemize}
     \item \textbf{Estrutura Lógica:} O código DOM e sua conformidade normativa \cite{world2023web};
@@ -30,7 +30,31 @@ Para assegurar a viabilidade ética, o projeto se fundamenta na técnica de \tex
 
 \subsection{Objetivos}
 
-O objetivo geral deste trabalho é desenvolver e validar o ecossistema \textit{UX Auditor}, projetado para transmutar telemetria bruta em \textit{insights} psicométricos. Para tal, a pesquisa estrutura-se no desenvolvimento de módulos integrados: a \textit{UX Auditor Extension}, responsável pela captura de dados via \textit{scripts} baseados na biblioteca \textit{rrweb} \cite{xu2021}; o \textit{UX Auditor Dashboard}, voltado à visualização analítica; e o \sigla{IDP}{\textit{Identity Provider}} \textit{Janus-IDP}, que assegura a governança de segurança da solução.
+O objetivo geral deste trabalho é desenvolver e validar o ecossistema \textit{UX Auditor}, projetado para transmutar telemetria bruta em \textit{insights} psicométricos. Para tal, a pesquisa estrutura-se no desenvolvimento de uma arquitetura distribuída composta por quatro módulos interdependentes que contemplam a captura de dados por meio de \textit{scripts} baseados na biblioteca \textit{rrweb} \cite{xu2021}, a visualização analítica das métricas coletadas e a governança de identidades e segurança da solução, conforme ilustrado na Figura \ref{fig:arquitetura_ecossistema}, a qual viabiliza o diagnóstico de usabilidade em interfaces dinâmicas.
+
+O fluxo operacional inicia-se com a coleta de telemetria passiva pela \textit{UX Auditor Extension}, que encaminha os dados de interação para processamento assíncrono na \textit{UX Auditor API}. Em paralelo, o \sigla{IDP}{\textit{Identity Provider}} \textit{Janus-IDP} centraliza a governança e a segurança das identidades no ecossistema, enquanto o \textit{UX Auditor Dashboard} atua como camada final de visualização, convertendo métricas técnicas em diagnósticos de usabilidade assistidos por \sigla{IA}{Inteligência Artificial}. Essa organização modular assegura independência tecnológica para auditar diferentes \textit{frameworks} de mercado, garantindo, simultaneamente, escalabilidade e robustez à solução proposta.
+
+% Diagrama da arquitetura geral do ecossistema
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/arquitetura_ecossistema.png}
+    \caption{Visão geral da arquitetura distribuída do UX Auditor, ilustrando os principais componentes do ecossistema e suas interconexões. O diagrama apresenta o fluxo de dados desde a captura via extensão de navegador até o processamento analítico no backend, destacando a comunicação entre microsserviços.}
+    \label{fig:arquitetura_ecossistema}
+\end{figure}
+
+\clearpage
+\subsection{Objetivos Específicos}
+
+Para alcançar o objetivo geral, definem-se os seguintes objetivos específicos:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Investigar e implementar mecanismos de interceptação passiva em \textit{runtime}:} Estudar a viabilidade técnica de reconstruir experiências de usuário em aplicações dinâmicas (\sigla{SPA}{Single Page Applications}) através do monitoramento de mutações do \sigla{DOM}{Document Object Model} e telemetria cinemática, utilizando o protocolo \textit{rrweb} para garantir a fidelidade do diagnóstico sem o uso de gravação de vídeo \cite{xu2021};
+    \item \textbf{Desenvolver um modelo híbrido de inferência de carga cognitiva:} Propor e validar um motor analítico que combine heurísticas determinísticas de usabilidade, algoritmos de aprendizado de máquina e \sigla{LLMs}{modelos de linguagem de larga escala} para converter dados brutos de interação em \textit{insights} psicométricos e estados afetivos, como frustração ou confusão \cite{bharadwaja2025ml};
+    \item \textbf{Prover um arcabouço de Auditoria de Monitoramento Passivo com independência tecnológica:} Estabelecer uma infraestrutura de monitoramento que opere estritamente no lado do cliente (\textit{client-side only}), garantindo a neutralidade em relação ao \textit{framework} de desenvolvimento da aplicação auditada e a imparcialidade na detecção de barreiras de acessibilidade \cite{shneiderman2016};
+    \item \textbf{Formalizar métricas de qualidade de uso assistidas por IA:} Definir e implementar formalismos matemáticos para a normalização de \textit{scores} de acessibilidade e usabilidade, permitindo a tradução de microcomportamentos motores em indicadores centrais no humano (\sigla{hKPI}{human-centric Key Performance Indicators}) inteligíveis para \textit{stakeholders};
+    \item \textbf{Estabelecer um protocolo de privacidade por \textit{design} em auditorias remotas:} Validar a eficácia de técnicas de \textit{Client-Side Masking} e protocolos de federação de identidade (OIDC/OAuth 2.0 via \textit{Janus-IDP}) para assegurar a conformidade com a \sigla{LGPD}{Lei Geral de Proteção de Dados Pessoais}, garantindo que a coleta de telemetria não comprometa o anonimato dos participantes \cite{sakimura2015}; 
+    \item \textbf{Avaliar empiricamente o ecossistema UX Auditor:} Comparar a eficácia da plataforma desenvolvida em relação aos métodos tradicionais de inspeção manual e automática, através de testes \textit{in situ} e estudos de caso com usuários reais e especialistas em \sigla{IHC}{Interação Humano-Computador} \cite{nielsen1994}. 
+\end{itemize}
 
 \subsection{Organização do Trabalho}
 
