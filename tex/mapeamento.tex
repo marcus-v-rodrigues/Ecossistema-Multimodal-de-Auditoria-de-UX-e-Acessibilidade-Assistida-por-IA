@@ -1,0 +1,182 @@
+O presente capítulo estabelece a fundamentação teórica contemporânea e o mapeamento sistemático da literatura atinente às infraestruturas de monitoramento passivo e auditoria de interfaces. A exegese segue um rigoroso protocolo metodológico de revisão para assegurar a abrangência técnica necessária, investigando o paradigma de transição entre métodos determinísticos e sistemas inteligentes de diagnóstico em tempo real (\textit{runtime}), que convergem os domínios da acessibilidade digital e usabilidade cognitiva.
+
+\section{Justificativa e Delimitação Teórica}
+
+A fundamentação teórica deste estudo, detalhada no Capítulo \ref{chapter:fundamentacao}, estabelece as bases conceituais da IHC, monitoramento passivo e inteligência computacional aplicada à UX. O presente capítulo delimita o escopo da investigação científica por meio de uma Revisão Sistemática da Literatura (RSL), cuja justificativa decorre das lacunas identificadas no estado da arte.
+
+A delimitação teórica desta RSL concentra-se em seis eixos temáticos interdependentes, derivados das questões de pesquisa formuladas: 
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Arquiteturas de interceptação passiva:} Foco na preservação da neutralidade tecnológica;
+    \item \textbf{Fusão de telemetria:} Integração de dados cinemáticos e estruturais para a identificação de falhas;
+    \item \textbf{Orquestração de modelos de IA:} Desenvolvimento de sistemas para diagnóstico em tempo real;
+    \item \textbf{Geração de linguagem natural (NLG):} Estratégias voltadas para a automação de \textit{reporting};
+    \item \textbf{Privacidade e conformidade:} Protocolos alinhados às diretrizes da LGPD;
+    \item \textbf{Tradutibilidade algorítmica:} Conversão de heurísticas de usabilidade e acessibilidade em processos computacionais.
+\end{itemize}
+
+Esta delimitação justifica-se pela necessidade de mapear soluções que operem sob o princípio da independência de implementação, conforme fundamentado na seção sobre auditoria de caixa-preta (Seção \ref{chap:fundamentacao}). A revisão restringe-se a estudos que validem suas propostas em ambientes web dinâmicos, priorizando automação e escalabilidade em detrimento de abordagens laboratoriais ou dependentes de hardware proprietário.
+
+\section{Protocolo de Revisão Sistemática da Literatura (RSL)}
+
+Para mapear a lacuna científica entre o monitoramento técnico de baixo nível e a interpretação semântica de \sigla{IHC}{Interação Humano-Computador}, estabeleceu-se um protocolo de \sigla{RSL}{Revisão Sistemática da Literatura} fundamentado em diretrizes de rigor metodológico reconhecidas. A adoção deste protocolo visa assegurar a reprodutibilidade dos achados, a transparência nos critérios de seleção e a neutralidade na síntese das evidências coletadas.
+
+A estruturação desta revisão busca a identificação de padrões emergentes que sustentam a transição do diagnóstico estático para sistemas inteligentes de auditoria em \textit{runtime}. A metodologia aqui detalhada serve como o alicerce para a construção do referencial teórico, delimitando o escopo tecnológico e científico necessário para responder aos desafios propostos por esta pesquisa.
+
+\subsection{Perguntas de Pesquisa (RP)}
+
+As questões norteadoras desta Revisão Sistemática da Literatura (\sigla{RSL}{Revisão Sistemática da Literatura}) foram formuladas sob a técnica \textbf{PICo} (População, Interesse e Contexto), visando investigar o paradigma de transição entre a coleta de telemetria bruta e a geração de inteligência acionável em conformidade com as diretrizes de \sigla{IHC}{Interação Humano-Computador} e normas de acessibilidade:
+
+\begin{description}
+    \item[\textbf{RP1 (Arquiteturas de Interceptação):}] Quais arquiteturas de monitoramento passivo (\sigla{RUM}{\textit{Real User Monitoring}}) permitem a reconstrução semântica e a auditoria de acessibilidade em \textit{runtime} mantendo a neutralidade tecnológica e a independência do código-fonte da aplicação?
+    
+    \item[\textbf{RP2 (Sinalética e Fusão de Dados):}] De que forma o cruzamento entre a telemetria cinemática (comportamento do cursor/clique) e a telemetria estrutural (\sigla{DOM}{\textit{Document Object Model}}) permite identificar padrões de interação que sinalizam falhas de interface em aplicações dinâmicas?
+    
+    \item[\textbf{RP3 (Orquestração de Modelos de IA):}] Como a integração híbrida entre modelos de detecção de anomalias (identificação de padrões de frustração) e \sigla{LLMs}{\textit{Large Language Models}} contribui para a mitigação da carga cognitiva e para o suporte à decisão no diagnóstico de interfaces dinâmicas?
+    
+    \item[\textbf{RP4 (Abstração Semântica e Reporting):}] Quais estratégias de Geração de Linguagem Natural (\sigla{NLG}{\textit{Natural Language Generation}}) são eficazes para converter telemetria de dispositivos de interface humana (\sigla{HID}{\textit{Human Interface Device}}) em diagnósticos inteligíveis para \textit{stakeholders} de negócio, alinhando métricas técnicas a indicadores centrais no humano (\sigla{hKPIs}{\textit{human-centric Key Performance Indicators}})?
+    
+    \item[\textbf{RP5 (Governança e Privacidade):}] Quais protocolos de ofuscação no lado do cliente (\textit{Client-Side Masking}) e técnicas de anonimização garantem a utilidade analítica dos dados cinemáticos em conformidade com os princípios de \textit{Privacy by Design} exigidos pela \sigla{LGPD}{Lei Geral de Proteção de Dados}?
+
+    \item[\textbf{RP6 (Tradutibilidade de Heurísticas):}] Quais critérios das \sigla{WCAG}{\textit{Web Content Accessibility Guidelines}} 2.2 e heurísticas de \sigla{IHC}{Interação Humano-Computador} possuem determinismo semântico para serem traduzidos em regras algorítmicas ou classificadores de IA, automatizando a inspeção que tradicionalmente depende de especialistas?
+\end{description}
+
+\subsection{Procedimento de Seleção e Bases de Dados}
+
+A consulta foi concentrada na base \textbf{Scopus (Elsevier)}, reconhecida pela sua exaustividade em metadados acadêmicos de Engenharia de Software e \sigla{IHC}{Interação Humano-Computador}, integrando publicações da ACM e IEEE. O processo de seleção seguiu o fluxo metodológico \sigla{PRISMA}{\textit{Preferred Reporting Items for Systematic Reviews and Meta-Analyses}}, estruturado em quatro fases críticas: identificação, triagem, elegibilidade e inclusão.
+
+A estratégia de busca foi refinada iterativamente para equilibrar a revocação e a precisão, garantindo que o \textit{corpus} final fosse estritamente alinhado ao monitoramento em \textit{runtime} e à aplicação de inteligência computacional em interfaces web. A evolução das \textit{strings} de busca (Sintaxe Scopus) utilizou operadores booleanos e limitadores temporais para capturar o estado da arte mais recente, conforme detalhado na \autoref{tab:evolucao_strings}.
+
+\begin{table}[htb] % [htb] tenta colocar 'aqui', se não der, no 'topo', se não der, em 'baixo'
+    \centering
+    \caption{Evolução das \textit{strings} de busca e volume de resultados (Scopus).}
+    \label{tab:evolucao_strings}
+    \begin{tabular}{c|p{10cm}|c}
+        \hline
+        \textbf{ID} & \textbf{\textit{String} de Busca} & \textbf{Resultados} \\ \hline
+        1 & \texttt{TITLE-ABS-KEY ("monitoring" AND ("accessibility" OR "usability" OR "UX") AND ("machine learning" OR "artificial intelligence" OR "large language model" OR "LLM")) AND PUBYEAR > 2020 AND PUBYEAR < 2027 AND (LIMIT-TO (LANGUAGE, "Portuguese") OR LIMIT-TO (LANGUAGE, "English"))} & 2.101 \\ \hline
+        2 & \texttt{TITLE-ABS-KEY (("web" OR "HCI") AND ("monitoring" OR "behavior") AND ("accessibility" OR "usability" OR "UX" OR "user experience") AND ("machine learning" OR "artificial intelligence" OR "large language model" OR "ML" OR "AI" OR "LLM")) AND PUBYEAR > 2020 AND PUBYEAR < 2027 AND (LIMIT-TO (LANGUAGE, "Portuguese") OR LIMIT-TO (LANGUAGE, "English"))} & 563 \\ \hline
+        3 & \texttt{TITLE-ABS-KEY (("user monitoring" OR "user behavior" OR "RUM") AND ("accessibility" OR "usability" OR "UX" OR "user experience") AND ("machine learning" OR "artificial intelligence" OR "large language model" OR "ML" OR "AI" OR "LLM")) AND PUBYEAR > 2018 AND PUBYEAR < 2027 AND (LIMIT-TO (LANGUAGE, "Portuguese") OR LIMIT-TO (LANGUAGE, "English"))} & 460 \\ \hline
+        4 & \texttt{TITLE-ABS-KEY (("web" OR "browser" OR "DOM" OR "interface") AND ("user monitoring" OR "user behavior" OR "RUM") AND ("accessibility" OR "usability" OR "UX" OR "user experience" OR "heuristics") AND ("machine learning" OR "artificial intelligence" OR "large language model" OR "ML" OR "AI" OR "LLM")) AND PUBYEAR > 2020 AND PUBYEAR < 2027 AND (LIMIT-TO (LANGUAGE, "Portuguese") OR LIMIT-TO (LANGUAGE, "English"))} & 170 \\ \hline
+    \end{tabular}
+    \fautor
+\end{table}
+
+A \sigla{ID}{Identificação} 4 representa a \textit{string} final aplicada, pois introduz termos específicos de infraestrutura (\texttt{browser}, \texttt{DOM}) e a técnica de monitoramento passivo (\sigla{RUM}{\textit{Real User Monitoring}}), filtrando ruídos de estudos que tratavam de monitoramento de redes ou usabilidade em hardware proprietário não-web.
+
+% Este comando limpa a fila de objetos flutuantes e pula para a próxima página
+\clearpage
+
+\section{Critérios de Elegibilidade de Estudos Primários}
+
+A seleção dos estudos foi governada por critérios rigorosos de inclusão e exclusão, estabelecidos para isolar tecnologias que operam sob o regime de soberania de dados do código-fonte original e neutralidade tecnológica. A definição clara destes parâmetros visa mitigar vieses de seleção e permitir que modelos de linguagem e classificadores automatizados identifiquem com precisão a relevância técnica de cada achado.
+
+\subsection{Critérios de Inclusão (CI)}
+
+Os critérios de inclusão focam na viabilidade técnica do monitoramento passivo e na aplicação de inteligência sobre dados de \textit{runtime}:
+
+\begin{itemize}
+    \item \textbf{CI1 (Independência de Instrumentação):} Estudos que descrevem infraestruturas de \sigla{RUM}{\textit{Real User Monitoring}} baseadas em \aspas{\textit{black-box auditing}}. O sistema deve ser capaz de reconstruir sessões e analisar a interface sem exigir acesso ao código-fonte original ou modificações no \textit{build} da aplicação. São aceitos métodos baseados em extensões de navegador (\textit{Browser Agents}), \textit{proxy} reverso ou injeção dinâmica de \textit{scripts} via \sigla{DOM}{\textit{Document Object Model}};
+    
+    \item \textbf{CI2 (Inteligência Preditiva em Tempo Real):} Propostas que utilizem algoritmos de \sigla{IA}{Inteligência Artificial} ou \textit{Machine Learning} para a detecção automática de estados. Isso inclui a identificação de violações de acessibilidade em tempo real ou a inferência de estados psicométricos (frustração, confusão, hesitação) através de telemetria cinemática (movimentação de cursor, padrões de clique e rolagem);
+    
+    \item \textbf{CI3 (Alinhamento Tecnológico e Temporal):} Artigos revisados por pares publicados entre \textbf{2020 e 2026}. Este intervalo garante que as tecnologias discutidas sejam compatíveis com as APIs modernas de navegadores (como \textit{MutationObserver}, \textit{Web Vitals} e \textit{WebDriver}) e com os padrões \sigla{WCAG}{\textit{Web Content Accessibility Guidelines}} 2.1 e 2.2;
+    
+    \item \textbf{CI4 (Escalabilidade Digital):} Trabalhos que validem suas propostas em ambientes web dinâmicos (como \sigla{SPA}{\textit{Single Page Applications}}), priorizando a automação em detrimento de inspeções manuais.
+\end{itemize}
+
+% Este comando limpa a fila de objetos flutuantes e pula para a próxima página
+\clearpage
+
+\subsection{Critérios de Exclusão (CE)}
+
+Os critérios de exclusão removem abordagens que dependem de hardware específico ou que violam os princípios de auditoria passiva e privacidade:
+
+\begin{itemize}
+    \item \textbf{CE1 (Incompatibilidade Escalar e Física):} Estudos baseados estritamente em ambientes laboratoriais controlados ou que exijam hardware proprietário. Estão excluídas pesquisas baseadas exclusivamente em \textit{eye-tracking} físico, sensores biométricos (\sigla{EEG}{Eletroencefalograma}, \sigla{GSR}{Resposta Galvânica da Pele}) ou câmeras de reconhecimento facial, devido à impossibilidade de escala em ambiente de uso real e passivo;
+    
+    \item \textbf{CE2 (Dependência de Backend e Intrusividade):} Métodos que exigem modificações intrusivas no servidor, acesso direto ao banco de dados da aplicação auditada ou integração com APIs internas do negócio. O foco da pesquisa é a auditoria externa através da camada de apresentação (camada do cliente);
+    
+    \item \textbf{CE3 (Lacuna Ética e Normativa):} Trabalhos que negligenciam explicitamente mecanismos de proteção de dados, anonimização ou que realizem captura de \sigla{PII}{\textit{Personally Identifiable Information}} sem protocolos de ofuscação no lado do cliente (\textit{Client-Side Masking});
+    
+    \item \textbf{CE4 (Análise Estática):} Ferramentas que realizam apenas análise estática de código (\textit{linters}) ou varreduras em repositórios (GitHub/GitLab), sem considerar o comportamento dinâmico do usuário ou a renderização final do navegador em tempo de execução;
+
+    \item \textbf{CE5 (Natureza e Tipo de Documento):} Publicações que não se enquadram como artigos científicos completos revisados por pares. São excluídos resumos expandidos, editoriais, tutoriais, notas técnicas curtas ou apresentações de slides que não venham acompanhadas do texto integral.
+\end{itemize}
+
+\clearpage
+
+\section{Condução e Síntese Taxonômica}
+
+A execução do protocolo \sigla{PRISMA}{\textit{Preferred Reporting Items for Systematic Reviews and Meta-Analyses}} permitiu a destilação de uma massa bruta de resultados em um \textit{corpus} final de alta relevância técnica. A estratégia de busca inicial na base Scopus (ID 4) resultou em \textbf{170 artigos}, cujo fluxo de seleção e refinamento está ilustrado no diagrama de Sankey da Figura \ref{fig:sankey_mapping}. O processo de triagem seguiu um fluxo rigoroso:
+
+\begin{enumerate}
+    \item \textbf{Triagem Inicial:} Análise de títulos e resumos resultou em \textbf{54 artigos} aprovados, com 116 descartados por tratarem de temas fora do escopo (ex: monitoramento de rede puramente técnico);
+    \item \textbf{Elegibilidade:} Dos 54 selecionados, obteve-se o texto integral de \textbf{43 artigos}. Onze foram excluídos por barreiras de licenciamento ou falta de acesso aberto;
+    \item \textbf{Seleção Final:} Apenas \textbf{3 artigos} atenderam rigorosamente aos critérios de auditoria "caixa-preta", monitoramento passivo e total independência de implementação: \textit{ReactSmart} \cite{mankotia2026reactsmart}, \textit{Adaptive Session Management} \cite{bharadwaja2025ml} e \textit{Industrial HMI Adaptation} \cite{reguera2021industrial}.
+\end{enumerate}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/sankey_mapping.png}
+    \caption{Fluxograma de seleção de artigos baseado no protocolo PRISMA.} 
+    \label{fig:sankey_mapping} 
+\end{figure}
+
+\subsection{Análise dos Estudos Selecionados e Respostas às Questões de Pesquisa}
+
+Os estudos selecionados convergem para o uso de inteligência computacional na interpretação de árvores de acessibilidade e comportamento cinemático. A seguir, detalha-se a contribuição de cada obra para as RPs formuladas.
+
+\subsubsection{Mankotia et al. (2026) - Framework ReactSmart}
+
+O \textit{ReactSmart} propõe uma infraestrutura de aprendizado de máquina voltada para a gestão adaptativa de recursos em tempo real \cite{mankotia2026reactsmart}.
+
+\begin{itemize}
+    \item \textbf{RP1 (Arquiteturas):} Utiliza as APIs nativas \texttt{PerformanceObserver} e \texttt{IntersectionObserver} para monitorar interações sem impactar a \textit{performance} principal da aplicação . O sistema opera como um \textit{Provider} que envolve a raiz da aplicação, garantindo neutralidade;
+    \item \textbf{RP2 (Sinalética):} Demonstra que a captura de movimentos do mouse e \textit{scroll} permite reconstruir grafos de interação para prever o uso de componentes com \textbf{89,7\% de precisão} em intervalos de 30 segundos;
+    \item \textbf{RP3 (Orquestração de IA):} Implementa um classificador de Árvore de Decisão (\textit{Decision Tree}) otimizado via \textit{scikit-learn}. A inferência ocorre em regime de \textit{runtime} em menos de \textbf{5ms}, utilizando \textit{Web Workers} para evitar o bloqueio da \textit{main thread};
+    \item \textbf{RP5 (Privacidade):} Adota o conceito de \textit{Privacy by Design}, com suporte nativo a \texttt{anonymizeData} e conformidade com \sigla{GDPR}{\textit{General Data Protection Regulation}}.
+\end{itemize}
+
+
+\subsubsection{Bharadwaja et al. (2025) - Adaptive Session Management}
+
+Este estudo foca na identificação de pontos de abandono e otimização de engajamento através de rastreamento granular \cite{bharadwaja2025ml}.
+
+\begin{itemize}
+    \item \textbf{RP2 (Sinalética e Fusão):} O sistema utiliza mapas de calor (\textit{heatmaps}) baseados em coordenadas X/Y para revelar padrões de navegação invisíveis a ferramentas tradicionais;
+    \item \textbf{RP3 (Orquestração de IA):} Emprega um modelo de \textbf{Regressão Logística} para prever a probabilidade de abandono de formulários ($f\_abandon_{prob}$) baseado na profundidade de rolagem e frequência de interação . O modelo obteve uma métrica \textbf{AUC-ROC de 0,91};
+    \item \textbf{RP4 (Reporting):} Converte telemetria bruta em \textit{insights} acionáveis, como alertas de \textit{drop-off} para administradores quando as taxas excedem limites predefinidos ($\theta_d$) .
+\end{itemize}
+
+\subsubsection{Reguera-Bakhache et al. (2021) - Industrial HMI Adaptation}
+
+A pesquisa investiga a adaptação temporal de requisitos comumente estudados na área de \sigla{IHC}{Interação Humano-Computador} em contextos industriais complexos \cite{reguera2021industrial}.
+
+\begin{itemize}
+    \item \textbf{RP2 (Sinalética):} Identifica que a variabilidade nas sequências de interação fornece informações críticas sobre o modelo mental e nível de habilidade do operador;
+    \item \textbf{RP3 (Orquestração de IA):} Aplica algoritmos de \textit{clustering} de densidade 1-D (\textbf{MeanShift}) para detectar automaticamente janelas temporais de alta densidade de interação;
+    \item \textbf{RP6 (Tradutibilidade de Heurísticas):} Utiliza a \textbf{Similaridade de Cosseno} para comparar sequências vetorizadas . Isso permite traduzir comportamentos variáveis em regras algorítmicas do tipo \textit{Event-Condition-Action} (ECA), automatizando a adaptação da interface que resultou em uma redução média de \textbf{6,23 cliques} por tarefa.
+\end{itemize}
+
+\subsection{Síntese dos Resultados Experimentais}
+
+A Tabela \ref{tab:comparativo_final} sintetiza os ganhos de \textit{performance} e eficácia reportados pelos estudos selecionados sob o regime de monitoramento passivo.
+
+\begin{table}[htb]
+    \centering
+    \caption{Comparativo de Eficácia dos Métodos de Auditoria em \textit{Runtime}.}
+    \label{tab:comparativo_final}
+    \begin{tabular}{l|c|c|c}
+        \hline
+        \textbf{Métrica} & \textbf{\textit{ReactSmart} (2026)} & \textbf{\textit{Adaptive Session} (2025)} & \textbf{\textit{HMI Adaptation} (2021)} \\ \hline
+        Acurácia Preditiva & 89,7\%  & 89,7\%  & 86,4\% (Validação) \\ \hline
+        Redução de Carga* & 47,3\% (\textit{Load Time})  & N/A & 6,23 cliques/tarefa \\ \hline
+        Latência de IA & < 5ms & Tempo Real& Assíncrono \\ \hline
+        Conformidade Priv. & GDPR & \textit{JWT/Encrypte}d & N/A \\ \hline
+    \end{tabular}
+    \fautor{*Redução medida em tempo de carregamento ou esforço de interação.}
+\end{table}
+
+Os dados demonstram que a transição para sistemas inteligentes de diagnóstico não apenas supera a obsolescência dos métodos estáticos, mas estabelece um novo padrão de design resiliente ao contexto, em que a interface se autorrepara ou se adapta dinamicamente às necessidades do usuário \cite{mankotia2026reactsmart, bharadwaja2025ml}.
+

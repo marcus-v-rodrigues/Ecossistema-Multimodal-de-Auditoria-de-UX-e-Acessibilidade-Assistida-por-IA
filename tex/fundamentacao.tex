@@ -1,0 +1,226 @@
+O presente capítulo estabelece o suporte teórico necessário para a compreensão das camadas de inteligência e segurança que compõem o ecossistema \textit{UX Auditor}. A fundamentação percorre os domínios da Interação Humano-Computador (IHC), arquiteturas de monitoramento passivo, algoritmos de detecção de anomalias e protocolos de federação de identidade.
+
+\section{Interação Humano-Computador (IHC) e Acessibilidade}
+
+A IHC estuda a interface entre pessoas e computadores, focando na otimização da usabilidade e na conformidade com modelos mentais dos usuários. A acessibilidade \textit{web} e a \sigla{UX}{\textit{User Experience}} (Experiência do Usuário) deixaram de ser diferenciais competitivos para se tornarem requisitos fundamentais na engenharia de software moderna \cite{shneiderman2016}.
+
+\subsection{Usabilidade e Modelos Mentais}
+
+Segundo \citeonline{nielsen1994}, a usabilidade é definida pela capacidade de uma interface em manter a integridade entre a resposta do sistema e o modelo mental do usuário. Falhas nessa correspondência resultam em barreiras de usabilidade que podem ser medidas através de indicadores centrais no humano (\textit{hKPIs}).
+
+A avaliação de usabilidade ainda é regida por dois paradigmas frequentemente desconexos: a auditoria automática estática, que foca na sintaxe do código e na conformidade normativa, e os testes de usabilidade manuais, que analisam o comportamento humano em ambientes controlados \cite{preece2015}. Esta fragmentação metodológica cria lacunas operacionais críticas, onde ferramentas automáticas tradicionais, embora escaláveis, falham em correlacionar dados técnicos à experiência subjetiva, resultando em falsos positivos que não impactam o usuário real \cite{world2023web}.
+
+\subsection{Acessibilidade e Diretrizes WCAG 2.2}
+
+A acessibilidade digital visa eliminar barreiras para usuários com deficiências. O padrão internacional é regido pela \sigla{WCAG}{\textit{Web Content Accessibility Guidelines}} 2.2, que estabelece critérios para que o conteúdo seja perceptível, operável, compreensível e robusto. Inversamente, frustrações cognitivas severas podem ocorrer em interfaces tecnicamente em conformidade com as diretrizes da WCAG, mas que apresentam barreiras de usabilidade para usuários neurodivergentes ou com deficiências sensoriais.
+
+Embora as diretrizes da WCAG 2.2 sejam o padrão para a inclusão digital, sua implementação prática impõe uma curva de aprendizado complexa aos desenvolvedores. Nesse cenário, a literatura científica recente (2020-2026) aponta que a \sigla{IA}{Inteligência Artificial} deixou de ser apenas uma ferramenta de diagnóstico para se tornar um tradutor semântico ativo, capaz de interpretar a Árvore de Acessibilidade (\textit{Accessibility Tree}) e identificar componentes que falham em comunicar seu propósito.
+
+\subsection{Padrões de Frustração Cinemática}
+
+Além da análise técnica, a validação da experiência é reforçada por padrões de frustração cinemática. O \textit{rage clicking} (cliques excessivos e repetitivos) representa um desses padrões, onde o usuário expressa frustração através de comportamentos motores repetitivos. Segundo \citeonline{nielsen1994}, a correspondência entre o sistema e o modelo mental do usuário deve permanecer íntegra durante todo o ciclo de vida da aplicação.
+
+A correlação entre falhas de código e o estresse psicométrico experimentado pelo usuário oferece uma camada de evidência científica para a correção de falhas de acessibilidade. Esta abordagem permite que o diagnóstico de frustração técnica não comprometa a soberania e o anonimato do usuário final.
+
+\section{Monitoramento de Usuário Real (RUM) em Runtime}
+
+Diferente de testes laboratoriais que isolam o sujeito, o monitoramento \textit{in situ} permite capturar a usabilidade contextual sob condições reais de uso. A transição das interfaces web para ecossistemas de aplicações dinâmicas e assíncronas, exemplificada pelas \sigla{SPA}{Single Page Applications} baseadas em \textit{frameworks} como React, Vue e Angular, impôs uma obsolescência prematura aos métodos tradicionais de auditoria estática e testes de fumaça (\textit{smoke tests}).
+
+Sob a ótica da IHC, a complexidade dessas interfaces reside na natureza efêmera e mutável dos estados do \sigla{DOM}{Document Object Model}. Diferente de páginas estáticas, os estados em uma SPA são frequentemente gerados por interações assíncronas, \textit{scripts} de terceiros e micro-interações que não deixam rastros em análises de código-fonte ou em inspeções de pré-implantação (\textit{pre-deployment}).
+
+\subsection{Auditoria de Caixa-Preta e Independência de Implementação}
+
+A auditoria de ``caixa-preta'' (\textit{black-box auditing}) observa o sistema externamente através da camada de apresentação. Esta abordagem garante a neutralidade tecnológica, permitindo analisar aplicações dinâmicas como SPAs sem acesso ao código-fonte original.
+
+Métodos tradicionais de telemetria costumam ser intrusivos, exigindo alterações diretas no código-fonte que geram acoplamento tecnológico e ``poluição'' de software. A abordagem proposta utiliza \textit{Browser Agents} para realizar uma auditoria de ``caixa-preta'', garantindo a imparcialidade ao observar o sistema externamente, focando na visibilidade do status real entregue ao usuário.
+
+Utilizando APIs de mutação (como o \texttt{MutationObserver}), o agente realiza uma captura passiva dos elementos da tela, permitindo a reconstrução semântica da sessão. Esta metodologia é eficaz para diagnosticar momentos em que a interface omite feedbacks visuais críticos, resultando em sobrecarga cognitiva. Ao atuar de forma independente, a auditoria consegue identificar o hiato entre a intenção do desenvolvedor e a percepção do usuário, garantindo que o modelo mental do mundo real seja respeitado, mesmo em ambientes digitais dinâmicos e propensos a erros.
+
+\subsection{Protocolo rrweb e Mutações de DOM}
+
+O monitoramento passivo moderno utiliza APIs de mutação, como o \textit{MutationObserver}, para registrar mudanças no DOM. A biblioteca \textit{rrweb} (\textit{Record and Replay the Web}) permite a reconstrução fiel de sessões através de \textit{snapshots} incrementais, selecionada por sua capacidade de reconstruir sessões com fidelidade de \textit{pixel} sem o \textit{overhead} computacional e de largura de banda associado à gravação de vídeo tradicional \cite{xu2021}.
+
+O modelo matemático da captura pode ser expresso pela composição de um estado inicial e uma série temporal de mudanças:
+\begin{equation}
+S_t = S_0 + \sum_{i=1}^{n} \Delta_i
+\end{equation}
+Onde $S_0$ representa o \textit{snapshot} completo inicial (serialização do DOM) e $\Delta_i$ representa cada mutação incremental (adição ou remoção de nós, mudanças de atributos ou eventos de interação). Este método permite que o sistema armazene apenas o que mudou, reduzindo drasticamente o tamanho do arquivo final.
+
+\subsubsection{Estratégias de Amostragem e Performance}
+
+Para evitar a degradação da experiência do usuário auditado, um fator crítico em testes de usabilidade para evitar o viés de \textit{performance} do sistema, implementa-se uma lógica de \textit{throttling} (amostragem) para eventos de alta frequência:
+
+\begin{itemize}
+    \item \textbf{\textit{Mouse Movement}:} Amostrado a cada 50ms, resultando em uma frequência de 20 Hz, suficiente para visualização de trajetórias sem sobrecarga do processador;
+    \item \textbf{\textit{Scroll}:} Amostrado a cada 150ms, o que representa uma redução de aproximadamente 89\% no volume de dados gerado por este evento específico, mantendo a percepção de fluidez no \textit{replay}.
+\end{itemize}
+
+Ademais, o sistema utiliza \textit{snapshots} completos periódicos, garantindo pontos de restauração que permitem o avanço rápido (\textit{seeking}) durante a análise posterior sem a necessidade de reprocessar todos os eventos desde o início da sessão.
+
+\subsection{Design Resiliente ao Contexto}
+
+A mudança de paradigma para monitoramento em \textit{runtime} reflete a necessidade de um modelo de design resiliente ao contexto. Nele, o sucesso de uma interação não é medido apenas pela ausência de erros em condições ideais, mas pela capacidade da interface em manter sua eficácia funcional mesmo sob circunstâncias subótimas e imprevisíveis.
+
+A delimitação teórica desta pesquisa foca na observação contínua como meio de garantir que a correspondência entre o sistema e o modelo mental do usuário permaneça íntegra durante todo o ciclo de vida da aplicação. Esta abordagem garante que o comportamento do usuário seja analisado em um ambiente onde variáveis externas e condições reais de uso influenciam diretamente a experiência.
+
+\section{Inteligência Computacional Aplicada à UX}
+
+A transição da telemetria bruta para diagnósticos inteligentes exige o uso de modelos estatísticos e generativos. O avanço tecnológico recente permitiu que a Inteligência Artificial deixe de ser apenas uma ferramenta de diagnóstico para se tornar um tradutor semântico ativo. Ao combinar Processamento de Linguagem Natural e Visão Computacional, torna-se possível identificar componentes que falham em comunicar seu propósito, permitindo o avanço de conceitos como a \textit{Self-Healing UI} (Interface de Autorreparação).
+
+\subsection{Detecção de Anomalias via Isolation Forest}
+
+Para identificar comportamentos erráticos, utiliza-se o algoritmo \textit{Isolation Forest}, que detecta \textit{outliers} em dados multivariados de dispositivos de interface humana (\sigla{HID}{\textit{Human Interface Device}}) sem supervisão prévia \cite{liu2008}. O modelo analisa a velocidade instantânea ($v_i$) e a variação angular ($\theta_i$) da interação cinemática:
+\begin{equation}
+v_i = \frac{\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}}{t_i - t_{i-1}}
+\end{equation}
+
+\begin{equation}
+\theta_i = \operatorname{atan2}(y_i - y_{i-1}, x_i - x_{i-1})
+\end{equation}
+
+Picos súbitos de torque (mudança de direção) ou velocidade inconsistente são sinalizados como anomalias comportamentais, sugerindo possível confusão ou dificuldades motoras do usuário. O algoritmo se destaca por detectar \textit{outliers} em dados multivariados sem supervisão prévia, sendo particularmente eficaz para análise de telemetria de dispositivos de interface humana.
+
+\subsection{Heurística de Rage Clicks}
+
+A frustração técnica é capturada via heurística determinística. Um \textit{Rage Click} é definido matematicamente como um \textit{cluster} de $N$ cliques (onde $N \geq 3$) que ocorrem dentro de uma janela temporal $\Delta T \leq 1000$ms e uma vizinhança espacial $D \leq 30$px. Esta regra permite diagnosticar falhas imediatas de responsividade na interface.
+
+\subsection{Large Language Models (LLMs) e Engenharia de Prompt}
+
+A IA atua como um tradutor semântico ativo. Através de técnicas como \sigla{CoT}{\textit{Chain-of-Thought}} e \textit{Few-Shot Prompting}, modelos de linguagem conseguem interpretar a Árvore de Acessibilidade e identificar discrepâncias entre a intenção do usuário e a resposta da interface.
+
+\subsubsection{Estruturação de Prompts e Injeção de Contexto Heurístico}
+
+A interação com os LLMs ocorre através de um \textit{System Prompt} estruturado. Este \textit{prompt} atua como um arcabouço de conhecimento que injeta as Heurísticas de Usabilidade de \citeonline{nielsen1994} e os princípios de acessibilidade \sigla{WAI-ARIA}{\textit{Web Accessibility Initiative - Accessible Rich Internet Applications}} no contexto da análise. A lógica de injeção de contexto segue uma estrutura de:
+
+\begin{itemize}
+    \item \textbf{Contexto do Sistema:} Define o papel do modelo como um Auditor Especialista em UX e Acessibilidade;
+    \item \textbf{Injeção de Metadados:} O \textit{backend} insere a descrição da interface (extraída via \textit{DOM Flattening}) e a narrativa de ações gerada pelo módulo de \sigla{NLG}{\textit{Natural Language Generation}};
+    \item \textbf{Diretiva de Raciocínio:} O modelo é instruído a identificar discrepâncias entre a intenção do usuário e a resposta do sistema.
+\end{itemize}
+
+\subsubsection{Análise de Coerência de Jornada via Espaços Vetoriais}
+
+A avaliação da eficiência da navegação do usuário utiliza técnicas de processamento de linguagem natural e geometria computacional para detectar estagnação semântica. O sistema utiliza modelos de \textit{embeddings} para converter URLs e interações em vetores numéricos em um espaço latente.
+
+A coerência entre estados consecutivos da aplicação é validada matematicamente através da Similaridade de Cosseno para identificar \textit{loops} de navegação ou comportamentos circulares:
+\begin{equation}
+\text{similarity} = \frac{\mathbf{A} \cdot \mathbf{B}}{\|\mathbf{A}\| \|\mathbf{B}\|}
+\end{equation}
+
+O LLM é acionado para interpretar a intenção por trás do fluxo, diferenciando uma exploração deliberada de uma desorientação por falha de \textit{design}.
+
+\subsubsection{Análise Psicométrica e Inferência de Carga Cognitiva}
+
+A dimensão psicométrica foca na tradução de micro-comportamentos motores e temporais em estados mentais subjetivos. O sistema monitora intervalos de inatividade, onde um evento de hesitação é registrado quando o tempo de resposta excede significativamente a média basal:
+\begin{equation}
+\text{Hesitation} = \begin{cases} 1, & \text{se } (t_{i} - t_{i-1}) > 3000\text{ms} \\ 0, & \text{caso contrário} \end{cases}
+\end{equation}
+
+A densidade desses eventos alimenta um \textit{prompt} que instrui o LLM a realizar uma avaliação psicométrica, resultando em uma escala \textit{Likert} de 1 a 5 para Carga Cognitiva e Nível de Frustração.
+
+\subsection{Self-Healing UI: Do Insight à Sugestão de Código}
+
+O conceito de \textit{Self-Healing UI} (Interface de Autorreparação) representa o avanço mais significativo na aplicação de IA para acessibilidade. O sistema não apenas detecta falhas, mas sugere ou aplica correções em atributos WAI-ARIA em tempo real. O fechamento do ciclo metodológico ocorre quando o Motor Semântico identifica a causa raiz de um problema, utilizando o contexto do DOM preservado para gerar um \textit{Patch} de Correção.
+
+\section{Governança, Identidade e Privacidade}
+
+A coleta de dados de interação deve respeitar os princípios de \textit{Privacy by Design} exigidos pela \sigla{LGPD}{Lei Geral de Proteção de Dados}. A proteção de \sigla{PII}{\textit{Personally Identifiable Information}} (Dados Pessoais Sensíveis) é mandatória no contexto de pesquisa acadêmica.
+
+\subsection{Privacidade e Telemetria de Baixa Granularidade}
+
+A coleta de dados de Dispositivos de Interface Humana (HID) oferece insumos valiosos para modelos de \textit{Machine Learning}, como o \textit{Isolation Forest} para detecção de anomalias comportamentais. No entanto, o uso desses dados exige o cumprimento rigoroso da LGPD. Para alinhar utilidade técnica e ética, fundamenta-se na técnica de \textit{Client-Side Masking}.
+
+Nesse processo, qualquer informação pessoalmente identificável (PII) é ofuscada diretamente no navegador do usuário, antes mesmo de ser transmitida. Para a nuvem analítica, são enviados apenas a estrutura de tags e o comportamento cinemático (movimentos e padrões), sem rastros da identidade do indivíduo. Esta abordagem materializa o conceito de Privacidade por Design, assegurando que o diagnóstico de frustração técnica não comprometa a soberania e o anonimato do usuário final.
+
+\subsection{Ofuscação no Lado do Cliente (Client-Side Masking)}
+
+Para proteger PII, aplica-se uma projeção mascarada sobre os dados reais diretamente no navegador do usuário:
+\begin{equation}
+D_{c} = \text{mask}(D_{r})
+\end{equation}
+Este processo garante que informações sensíveis não transitem pela rede em formato legível. Através da configuração de mascaramento automático, o sistema aplica uma função de transformação em tempo real sobre todos os campos de entrada do usuário (\texttt{<input>}, \texttt{<textarea>}). Isso garante que senhas, e-mails ou dados financeiros nunca saiam da memória volátil da página de forma legível, preservando o anonimato conforme as diretrizes de ética em pesquisa.
+
+\subsection{Protocolos OIDC e OAuth 2.0}
+
+O sistema utiliza o protocolo \sigla{OIDC}{\textit{OpenID Connect}} sobre o OAuth 2.0 para garantir a federação de identidades e a autorização granular \cite{openid2023}. O fluxo adota o \textit{Authorization Code} com \sigla{PKCE}{\textit{Proof Key for Code Exchange}} para mitigar riscos de interceptação em extensões de navegador, conforme especificado na RFC 7636 \cite{rfc7636}.
+
+Este fluxo é tecnicamente superior para aplicações SPA e extensões de navegador, pois mitiga o risco de interceptação do código de autorização em dispositivos públicos ou redes inseguras. O ciclo de vida de uma requisição de autenticação segue rigorosamente as etapas de:
+
+\begin{itemize}
+    \item \textbf{Geração de Desafio:} O cliente gera um \texttt{code\_verifier} e seu respectivo \texttt{code\_challenge};
+    \item \textbf{Redirecionamento:} O usuário é enviado ao \textit{endpoint} de autenticação;
+    \item \textbf{Interação e Consentimento:} O servidor valida as credenciais e solicita permissão para os escopos requisitados;
+    \item \textbf{Troca Segura:} O código de autorização é trocado por tokens, onde o servidor valida o \texttt{code\_verifier} original:
+\end{itemize}
+
+\begin{equation}
+\text{code\_challenge} = \text{BASE64URL-ENCODE}(\text{SHA256}(\text{code\_verifier}))
+\end{equation}
+
+\subsection{Criptografia Assimétrica e Assinatura Digital}
+
+A integridade dos \textit{tokens} \sigla{JWT}{\textit{JSON Web Token}} é garantida pelo algoritmo RS256 (RSA \textit{Signature} com SHA-256), onde a assinatura $S$ de uma mensagem $M$ utiliza uma chave privada $(d, n)$:
+\begin{equation}
+S = M^d \pmod n
+\end{equation}
+
+A validação posterior pelos serviços consumidores assegura o não-repúdio e a autenticidade dos dados coletados. Os módulos consumidores validam a integridade e a autenticidade do token utilizando a chave pública $(e, n)$:
+\begin{equation}
+\text{Verificar}(S, H, K_{pub}) \implies M = S^e \pmod n
+\end{equation}
+
+\subsection{Federação de Identidades e Arquitetura de Confiança}
+
+A arquitetura de segurança fundamenta-se no desacoplamento entre a gestão de identidades e o consumo de recursos. Como um servidor centralizado de autenticação e autorização, o provedor de identidade permite que aplicações satélites deleguem a verificação de identidade, garantindo que nenhum segredo crítico trafegue ou resida fora do domínio do IDP.
+
+Esta abordagem de Autenticação Centralizada (\sigla{SSO}{\textit{Single Sign-On}}) assegura que o auditor autentique-se uma única vez para obter acesso a múltiplos sistemas autorizados, otimizando a UX sem comprometer a postura de segurança. O sistema utiliza o padrão \sigla{JWKS}{\textit{JSON Web Key Set}} para expor suas chaves públicas, permitindo que os serviços satélites realizem a rotação de chaves sem necessidade de intervenção manual.
+
+\subsection{Controle de Acesso Baseado em Papéis (RBAC)}
+
+Para evitar o acoplamento de credenciais, o sistema implementa um Controle de Acesso Baseado em Papéis (\sigla{RBAC}{\textit{Role-Based Access Control}}). Esta abordagem determina quais identidades possuem autorização para acessar aplicações específicas do ecossistema, garantindo que o IDP forneça apenas os dados estritamente necessários através de \textit{claims} padronizados.
+
+A necessidade de um IDP proprietário, em detrimento de soluções genéricas, fundamenta-se na necessidade de interoperabilidade multimodal assistida por IA. Em sistemas que envolvem auditoria de UX e processamento de dados sensíveis por LLMs, o controle total sobre a emissão de tokens e escopos de permissão é vital para manter a trilha de auditoria íntegra e garantir que os modelos de IA operem sob o princípio do privilégio mínimo.
+
+\section{Métricas de UX e Formalismo Matemático}
+
+O sistema atua como um motor de tradução semântica, convertendo \textit{scores} psicométricos brutos em estados de jornada compreensíveis.
+
+\subsection{Formalização dos Scores de Acessibilidade}
+
+Os \textit{scores} de frustração ($F$), confusão ($C$) e probabilidade de sucesso ($P_s$) são normalizados para garantir a consistência dos gráficos de radar e \textit{heatmaps}. A normalização linear segue a fórmula:
+\begin{equation}
+S_{norm} = \frac{S_{raw} - \min(S)}{\max(S) - \min(S)} \times 10
+\end{equation}
+Esta escala decimal (0-10) permite que o auditor compare rapidamente diferentes sessões sob uma mesma métrica de severidade.
+
+\subsection{Determinação Automática de Estados Cognitivos}
+
+O sistema aplica heurísticas de especialista para classificar a jornada do usuário. O estado qualitativo é definido matematicamente pela interseção de níveis de frustração e eficácia:
+\begin{equation}
+\text{\textit{Status}} = 
+\begin{cases} 
+\text{\textit{Looping}} & \text{se } F > 70 \land P_s < 30 \\
+\text{Errático} & \text{se } C > 70 \land \text{Barreiras} \geq 2 \\
+\text{Progredindo} & \text{caso contrário}
+\end{cases}
+\end{equation}
+
+\subsection{Sincronização de Insights e Janela Deslizante}
+
+A correlação entre os \textit{insights} gerados pela IA e a linha do tempo do \textit{replay} é governada por uma função de proximidade temporal. Para evitar o \textit{overload} cognitivo do auditor, implementou-se uma Janela Deslizante (\textit{Sliding Window}).
+
+Seja $T_{insight}$ o \textit{timestamp} de uma anomalia detectada e $T_{current}$ o tempo atual do \textit{player}. O \textit{insight} é promovido à interface de visualização ativa apenas se a condição for satisfeita:
+\begin{equation}
+| T_{insight} - T_{current} | \leq \Delta t
+\end{equation}
+Onde $\Delta t = 1500$ms. Esta constante foi calibrada para alinhar o tempo de reação humana à percepção visual do erro na interface, conforme estudos de psicologia cognitiva aplicada ao \textit{design} de sistemas.
+
+\section{Considerações Finais do Capítulo}
+
+A convergência dessas tecnologias permite que o \textit{UX Auditor} transite de um diagnóstico técnico para uma interpretação semântica e psicométrica, fundamentando a identificação de estados como frustração e carga cognitiva baseada em evidências científicas.
+
+A robustez analítica do projeto é assegurada pela convergência de três camadas de inteligência: o cálculo determinístico de heurísticas de usabilidade, a detecção de anomalias cinemáticas via \textit{Machine Learning} e a interpretação semântica profunda através de modelos de linguagem de larga escala (LLMs). Esta abordagem multimodal permite transmutar telemetria bruta em \textit{insights} psicométricos e narrativas qualitativas \cite{bharadwaja2025ml}, identificando estados como frustração e carga cognitiva com precisão científica \cite{nielsen1994}.
+
+A segurança e a integridade do ecossistema são garantidas pela federação de identidades baseada nos protocolos \textit{OpenID Connect} (OIDC) e OAuth 2.0 \cite{openid2023}. O uso de criptografia assimétrica RS256, o fluxo \textit{Authorization Code} com PKCE \cite{rfc7636} e a gestão rigorosa de tokens JWT asseguram que a soberania dos dados e o princípio do privilégio mínimo sejam respeitados em todas as interações entre os componentes do sistema.
+
+Em suma, a fundamentação teórica apresentada estabelece as bases para um instrumento de auditoria de UX descentralizado e escalável, que provê evidências técnicas irrefutáveis para a correção de falhas de acessibilidade e usabilidade \cite{shneiderman2016}, fundamentando melhorias de \textit{design} em dados concretos de uso cotidiano \cite{world2023web}.

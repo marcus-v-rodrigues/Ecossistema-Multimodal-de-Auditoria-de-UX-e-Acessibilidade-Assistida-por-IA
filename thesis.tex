@@ -1,0 +1,179 @@
+% ------------------------------------------------------------------------
+% ------------------------------------------------------------------------
+% ICMC: Modelo de Trabalho Acadêmico (tese de doutorado, dissertação de
+% mestrado e trabalhos monográficos em geral) em conformidade com 
+% ABNT NBR 14724:2011: Informação e documentação - Trabalhos acadêmicos -
+% Apresentação
+% ------------------------------------------------------------------------
+% ------------------------------------------------------------------------
+
+% Opções: 
+%   Qualificação          = qualificacao 
+%   Curso                 = doutorado/mestrado
+%   Situação do trabalho  = pre-defesa/pos-defesa (exceto para qualificação)
+%   Versão para impressão = impressao
+\documentclass[mestrado, qualificacao]{packages/icmc}
+
+% ---------------------------------------------------------------------------
+% Pacotes Opcionais
+% ---------------------------------------------------------------------------
+\usepackage{rotating}           % Usado para rotacionar o texto
+\usepackage[all,knot,arc,import,poly]{xy}   % Pacote para desenhos gráficos
+% Este pacote pode conflitar com outros pacotes gráficos como o ``pictex''
+% Então é necessário usar apenas um dos pacotes conflitantes
+\newcommand{\VerbL}{0.52\textwidth}
+\newcommand{\LatL}{0.42\textwidth}
+% ---------------------------------------------------------------------------
+
+
+% ---
+% Informações de dados para CAPA e FOLHA DE ROSTO
+% ---
+% Tanto na capa quanto nas folhas de rosto apenas a primeira letra da primeira palavra (ou nomes próprios) devem estar em letra maiúscula, todas as demais devem ser em letra minúscula.
+\tituloPT{Ecossistema Multimodal de Auditoria de UX e Acessibilidade Assistida por IA}
+\tituloEN{Multimodal Ecosystem for AI-Assisted UX and Accessibility Auditing}
+\autor[Rodrigues, M.]{Marcus Rodrigues}
+\genero{M}
+\orientador[Orientadora]{Prof. Dra.}{Kamila Rios da Hora Rodrigues}
+\curso{CCMC}
+\data{01}{03}{2026} % Data atual
+\idioma{PT}
+% ---
+% ---
+
+
+% ---
+% RESUMOS
+% ---
+
+% Resumo em PORTUGUÊS
+% conter no máximo 500 palavras
+% conter no mínimo 1 e no máximo 5 palavras-chave
+\textoresumo[brazil]{
+O surgimento de ecossistemas dinâmicos, como as \textit{Single Page Applications} (SPA), impôs novos desafios à auditoria de software, uma vez que a natureza efêmera dos estados das interfaces limita a eficácia de inspeções estáticas ou testes em ambientes controlados. Somado a isso, a alta curva de aprendizado das normas de acessibilidade e das diretrizes de Interação Humano-Computador (IHC) cria uma barreira técnica para muitos desenvolvedores. Este trabalho propõe o \textit{UX Auditor}, cuja motivação é democratizar o acesso a avaliações de qualidade por meio de Inteligência Artificial (IA), buscando mitigar a lacuna de conhecimento especializado em IHC. O ecossistema utiliza um modelo de monitoramento passivo que reconstrói sessões de uso via mutações do \textit{Document Object Model} ($DOM$) e telemetria cinemática, eliminando a necessidade de gravação de vídeos e preservando a privacidade. Através de um motor analítico híbrido que integra aprendizado de máquina e modelos de linguagem de larga escala, o sistema identifica automaticamente estados de frustração e sobrecarga cognitiva. O objetivo é capacitar equipes de desenvolvimento para detectar barreiras invisíveis a validadores comuns, transformando telemetria bruta em diagnósticos com bases científicas.
+}{Acessibilidade, Experiência do Usuário, Monitoramento Passivo, Inteligência Artificial, Interação Humano-Computador}
+
+
+% resumo em INGLÊS
+% conter no máximo 500 palavras
+% conter no mínimo 1 e no máximo 5 palavras-chave
+\textoresumo[english]{
+The emergence of dynamic ecosystems, such as \textit{Single Page Applications} (SPA), has imposed new challenges on software auditing, as the ephemeral nature of interface states limits the effectiveness of static inspections or tests in controlled environments. Additionally, the steep learning curve of accessibility standards and Human-Computer Interaction (HCI) guidelines creates a technical barrier for many developers. This work proposes \textit{UX Auditor}, motivated by the democratization of access to quality assessments through Artificial Intelligence (AI), seeking to mitigate the gap in specialized HCI knowledge. The ecosystem utilizes a passive monitoring model that reconstructs usage sessions via \textit{Document Object Model} ($DOM$) mutations and kinematic telemetry, eliminating the need for video recording and preserving privacy. Through a hybrid analytical engine that integrates machine learning and large language models, the system automatically identifies states of frustration and cognitive overload. The objective is to empower development teams to detect barriers invisible to common validators, transforming raw telemetry into scientifically-based diagnostics.
+}{Accessibility, User Experience, Passive Monitoring, Artificial Intelligence, Human-Computer Interaction}
+
+
+% ----------------------------------------------------------
+% ELEMENTOS PRÉ-TEXTUAIS
+% ----------------------------------------------------------
+
+% Inserir a ficha catalográfica
+\incluifichacatalografica{tex/pre-textual/ficha-catalografica.pdf}
+
+% DEDICATÓRIA / AGRADECIMENTO / EPÍGRAFE
+\textodedicatoria*{tex/pre-textual/dedicatoria}
+% \textoagradecimentos*{tex/pre-textual/agradecimentos}
+\textoepigrafe*{tex/pre-textual/epigrafe}
+
+% Inclui a lista de figuras
+\incluilistadefiguras
+
+% Inclui a lista de tabelas
+\incluilistadetabelas
+
+% Inclui a lista de quadros
+% \incluilistadequadros
+
+% Inclui a lista de algoritmos
+% \incluilistadealgoritmos
+
+% Inclui a lista de códigos
+% \incluilistadecodigos
+
+% Inclui a lista de siglas e abreviaturas
+% \incluilistadesiglas
+
+% Inclui a lista de símbolos
+% \incluilistadesimbolos
+
+% ----
+% Início do documento
+% ----
+\begin{document}
+% ----------------------------------------------------------
+% ELEMENTOS TEXTUAIS
+% ----------------------------------------------------------
+\textual
+
+\chapter{Introdução}
+\label{chapter:introducao}
+\input{tex/introducao}
+
+\chapter{Fundamentação Teórica}
+\label{chapter:fundamentacao}
+\input{tex/fundamentacao}
+
+\chapter{Estado da Arte em Monitoramento e Auditoria em UX}
+\label{chapter:mapeamento}
+\input{tex/mapeamento}
+
+\chapter{Metodologia}
+\label{chapter:metodologia}
+\input{tex/metodologia}
+
+\chapter{Resultados Preliminares e Planejamento Futuro}
+\label{chapter:conclusao}
+\input{tex/conclusao}
+
+% ---
+% Finaliza a parte no bookmark do PDF, para que se inicie o bookmark na raiz
+% ---
+\bookmarksetup{startatroot}% 
+% ---
+
+% ----------------------------------------------------------
+% ELEMENTOS PÓS-TEXTUAIS
+% ----------------------------------------------------------
+\postextual
+
+% ----------------------------------------------------------
+% Referências bibliográficas
+% ----------------------------------------------------------
+\bibliography{references}
+
+% ---------------------------------------------------------------------
+% GLOSSÁRIO
+% ---------------------------------------------------------------------
+
+% Arquivo que contém as definições que vão aparecer no glossário
+% \input{tex/glossario}
+% Comando para incluir todas as definições do arquivo glossario.tex
+\glsaddall
+% Impressão do glossário
+% \printglossaries
+
+% ----------------------------------------------------------
+% Apêndices
+% ----------------------------------------------------------
+
+% ---
+% Inicia os apêndices
+% ---
+\begin{apendicesenv}
+
+\end{apendicesenv}
+% ---
+
+
+% ----------------------------------------------------------
+% Anexos
+% ----------------------------------------------------------
+
+% ---
+% Inicia os anexos
+% ---
+\begin{anexosenv}
+
+\end{anexosenv}
+% ---
+
+\end{document}

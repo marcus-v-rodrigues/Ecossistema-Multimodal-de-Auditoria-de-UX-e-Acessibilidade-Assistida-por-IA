@@ -1,0 +1,44 @@
+\section{Contextualização}
+
+A acessibilidade \textit{web} e a \sigla{UX}{\textit{User Experience}} (Experiência do Usuário) deixaram de ser diferenciais competitivos para se tornarem requisitos fundamentais na Engenharia de Software moderna \cite{shneiderman2016}. No entanto, a avaliação desses aspectos ainda é regida por dois paradigmas frequentemente desconexos: a auditoria automática estática, que foca na sintaxe do código e na conformidade normativa, e os testes de usabilidade manuais, que analisam o comportamento humano em ambientes controlados \cite{preece2015}.
+
+Essa fragmentação metodológica cria lacunas operacionais críticas, na maioria da vezes. Ferramentas automáticas tradicionais, embora escaláveis, falham em correlacionar dados técnicos à experiência subjetiva, resultando em falsos positivos que não impactam o usuário real \cite{world2023web}. Inversamente, frustrações cognitivas severas podem ocorrer em interfaces tecnicamente em conformidade com as diretrizes da \sigla{WCAG}{\textit{Web Content Accessibility Guidelines}}, mas que apresentam barreiras de usabilidade para usuários neurodivergentes ou com deficiências sensoriais, por exemplo.
+
+Diante do surgimento de ecossistemas dinâmicos e assíncronos, como as \sigla{SPA}{\textit{Single Page Applications}}, baseadas em \textit{frameworks} modernos, os métodos tradicionais de inspeção de \textit{pre-deployment} tornaram-se insuficientes \cite{mankotia2026reactsmart}. A natureza efêmera dos estados do \sigla{DOM}{\textit{Document Object Model}} exige uma transição para sistemas de diagnóstico em tempo de execução (\textit{runtime}). Assim, a presente pesquisa propõe o \textit{UX Auditor}, um ecossistema multimodal que integra telemetria passiva e Inteligência Artificial para mitigar as problemáticas supracitadas, por meio de uma abordagem híbrida.
+
+\subsection{Justificativa}
+
+A urgência desta pesquisa reside na necessidade de superar barreiras operacionais por meio de sistemas que operem em regime de monitoramento passivo \cite{bharadwaja2025ml}. Diferente dos testes de usabilidade em laboratório, que isolam o sujeito em ambientes controlados, o monitoramento em \textit{runtime} permite capturar a usabilidade contextual \textit{in situ}. Essa abordagem garante que o comportamento do usuário seja analisado considerando variáveis externas e condições reais de uso.
+
+O avanço tecnológico recente permitiu que a Inteligência Artificial deixe de ser apenas uma ferramenta de diagnóstico para se tornar um tradutor semântico ativo. Ao combinar \sigla{Processamento de Linguagem Natural}{PLN} e Visão Computacional, é possível identificar componentes que falham em comunicar seu propósito, permitindo o avanço de conceitos como a \textit{Self-Healing UI} (Interface de Autorreparação). 
+
+Além da análise técnica, a validação da experiência é reforçada por padrões de frustração cinemática, como o \textit{rage clicking} (cliques excessivos e repetitivos). Segundo \citeonline{nielsen1994}, a correspondência entre o sistema e o modelo mental do usuário deve permanecer íntegra durante todo o ciclo de vida da aplicação. Assim, a correlação entre falhas de código e o estresse psicométrico experimentado pelo usuário oferece uma camada de evidência científica para a correção de falhas de acessibilidade.
+
+\subsection{Definição do Objeto de Estudo}
+
+O objeto central desta pesquisa é a inferência automatizada da qualidade de requisitos estudados pela área de \sigla{IHC}{Interação Humano-Computador} em interfaces \textit{web}. A proposta foca em uma infraestrutura de monitoramento passivo, não intrusiva, (\textit{client-side only}), que opera por meio de injeção dinâmica de \textit{scripts}, através de uma extensão de navegador.
+
+Diferente de abordagens que exigem instrumentação prévia do código-fonte, o sistema realiza uma auditoria de ``caixa-preta'' (\textit{Black-box Testing}), garantindo a imparcialidade e a independência de implementação. Utilizando \sigla{API}{\textit{Application Programming Interface}} de mutação, como o \textit{MutationObserver}, o sistema busca reconstruir a experiência do usuário pela correlação semântica entre três pilares fundamentais:
+
+\begin{itemize}
+    \item \textbf{Estrutura Lógica:} O código DOM e sua conformidade normativa \cite{world2023web};
+    \item \textbf{Representação Visual:} O \textit{render} final entregue ao usuário e sua integridade perceptiva;
+    \item \textbf{Comportamento Humano:} Reações motoras que denotam estados afetivos, identificando estados como frustração ou confusão.
+\end{itemize}
+
+Para assegurar a viabilidade ética, o projeto se fundamenta na técnica de \textit{Client-Side Masking}, em que qualquer \sigla{PII}{\textit{Personally Identifiable Information}} (Informação Pessoalmente Identificável) é ofuscada antes da transmissão, garantindo a privacidade por \textit{design}.
+
+\subsection{Objetivos}
+
+O objetivo geral deste trabalho é desenvolver e validar o ecossistema \textit{UX Auditor}, projetado para transmutar telemetria bruta em \textit{insights} psicométricos. Para tal, a pesquisa estrutura-se no desenvolvimento de módulos integrados: a \textit{UX Auditor Extension}, responsável pela captura de dados via \textit{scripts} baseados na biblioteca \textit{rrweb} \cite{xu2021}; o \textit{UX Auditor Dashboard}, voltado à visualização analítica; e o \sigla{IDP}{\textit{Identity Provider}} \textit{Janus-IDP}, que assegura a governança de segurança da solução.
+
+\subsection{Organização do Trabalho}
+
+Este documento está organizado da seguinte forma:
+
+\begin{itemize}
+    \item \textbf{Capítulo 2 -- Fundamentação Teórica:} Apresenta os conceitos basilares de acessibilidade digital, as diretrizes da \sigla{WCAG}{\textit{Web Content Accessibility Guidelines}} e os princípios de \sigla{IHC}{Interação Humano-Computador} que sustentam a análise da experiência do usuário \cite{shneiderman2016, nielsen1994};
+    \item \textbf{Capítulo 3 -- Estado da Arte:} Realiza um mapeamento sistemático da literatura, investigando infraestruturas de monitoramento passivo e sistemas inteligentes de diagnóstico em \textit{runtime} para identificar lacunas em soluções atuais \cite{reguera2021industrial, mankotia2026reactsmart};
+    \item \textbf{Capítulo 4 -- Metodologia:} Detalha a arquitetura orientada a eventos do ecossistema \textit{UX Auditor}, descrevendo a instrumentação via \textit{rrweb} \cite{xu2021}, a segurança baseada em \sigla{OIDC}{\textit{OpenID Connect}} \cite{openid2023} e o motor semântico para inferência de carga cognitiva;
+    \item \textbf{Capítulo 5 -- Resultados Preliminares e Planejamento Futuro:} Apresenta o \textit{status} atual da implementação técnica e detalha o planejamento para a fase de coleta de dados em cenário real. Como a eficácia do sistema depende da interação humana \textit{in situ}, este capítulo descreve o protocolo de testes com usuários e os critérios para validação dos resultados sólidos esperados.
+\end{itemize}

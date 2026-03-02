@@ -1,0 +1,69 @@
+Este capítulo apresenta o estágio atual de desenvolvimento da pesquisa, detalhando os avanços técnicos alcançados na \sigla{PoC}{Prova de Conceito} e a fundamentação ética que baliza as próximas etapas. Adicionalmente, estabelece-se o planejamento para a conclusão do projeto, confrontando o estado atual com o escopo previsto na proposta original.
+
+\section{Resultados Preliminares e Prova de Conceito Técnica}
+
+Até o presente momento, a pesquisa consolidou a infraestrutura técnica crítica necessária para a operacionalização do ecossistema \textit{UX Auditor}. Os resultados preliminares concentram-se na validação da integração funcional entre os componentes de monitoramento instalados no cliente e os serviços de processamento remoto. Verificou-se que a orquestração entre a captura de telemetria em tempo real e a análise centralizada de dados ocorre de forma síncrona, garantindo um fluxo de informações contínuo e com latência imperceptível para o usuário final.
+
+A implementação do mecanismo de coleta passiva, fundamentada na biblioteca \textit{rrweb}, demonstrou alta eficácia na reconstrução determinística de sessões web em ambientes de produção. Verificou-se que a utilização estratégica da API \textit{MutationObserver} permitiu a captura incremental de estados do \sigla{DOM}{\textit{Document Object Model}} sem comprometer a \textit{performance} perceptível do cliente. Testes de \textit{benchmarking} indicaram que o \textit{overhead} de processamento e o consumo de memória no navegador permaneceram dentro dos limites operacionais previstos, garantindo que a coleta de telemetria não interfira na experiência de navegação original do usuário.
+
+No que tange ao \textit{back-end}, a robustez da arquitetura \textit{Event-Driven} foi validada por meio da ingestão massiva de fluxos de telemetria em tempo real. O uso de um \textit{Message Broker} para o desacoplamento dos dados assegurou a escalabilidade horizontal do sistema, permitindo que múltiplos \textit{AI Workers} processem sessões simultaneamente. Experimentos iniciais integrando \sigla{LLMs}{Grandes Modelos de Linguagem}, especificamente o modelo \textit{NousResearch Hermes 405B}, para a análise semântica mostraram-se promissores. O motor foi capaz de identificar violações de acessibilidade contextuais e sugerir correções de \textit{Self-Healing} em elementos dinâmicos, superando as limitações de ferramentas de auditoria estática tradicionais que falham em detectar inconsistências semânticas e de interação.
+
+\section{Justificativa Ética e Compromisso com a Pesquisa}
+
+A ausência de resultados empíricos derivados da interação direta com participantes nesta fase não constitui uma lacuna não planejada, mas sim uma decisão metodológica e ética deliberada. Em estrita observância à Resolução 466/2012 do \sigla{CNS}{Conselho Nacional de Saúde}, que regulamenta pesquisas envolvendo seres humanos no Brasil, o cronograma deste trabalho priorizou a consolidação da infraestrutura técnica (Módulos de Coleta e Processamento) antes da submissão final e execução dos testes com usuários. Esta estratégia visa assegurar que o ecossistema \textit{UX Auditor} apresente estabilidade operacional suficiente para não expor os voluntários a riscos desnecessários, como frustração excessiva ou desconforto emocional decorrente de falhas sistêmicas durante os testes de usabilidade.
+
+O delineamento da pesquisa segue uma abordagem de métodos mistos sequencial exploratória, com início previsto imediatamente após a homologação pelo \sigla{CEP}{Comitê de Ética em Pesquisa}. O plano amostral e metodológico compreende cinco estudos interdependentes:
+\begin{itemize}
+    \item \textbf{Survey Nacional:} Diagnóstico com 100 a 150 profissionais de \sigla{IHC}{Interação Humano-Computador} para mapear dores e lacunas nas ferramentas de auditoria atuais;
+    \item \textbf{Entrevistas com Especialistas:} Coleta de percepções qualitativas com 30 especialistas (15 em \sigla{IHC}{Interação Humano-Computador} e 15 em domínios correlatos como saúde e acessibilidade);
+    \item \textbf{Inspeção Heurística:} Avaliação técnica por 10 peritos em usabilidade utilizando as Heurísticas de Nielsen para identificação e classificação de severidade de problemas de interface;
+    \item \textbf{Testes de Usabilidade:} Execução de tarefas controladas com 30 usuários reais (especialistas em computação e leigos), utilizando o protocolo \textit{think aloud} e instrumentos validados (\sigla{SUS}{\textit{System Usability Scal}e}, \sigla{TAM}{\textit{Technology Acceptance Model}} e \sigla{SAM}{\textit{Self-Assessment Manikin}});
+    \item \textbf{Estudos de Caso:} Validação sistêmica com 15 profissionais em cenários reais durante eventos científicos (ex: Simpósio Brasileiro de \sigla{IHC}{Interação Humano-Computador}).
+\end{itemize}
+
+O compromisso ético estende-se à governança de dados, em plena conformidade com a \sigla{LGPD}{Lei Geral de Proteção de Dados}. Foi implementado um protocolo de segurança que garante a anonimização progressiva e o mascaramento de \sigla{PII}{Informações Pessoais Identificáveis} já no agente de captura local (\textit{Client-Side}), impedindo que dados privados sejam sequer transmitidos aos servidores de processamento. O armazenamento ocorrerá em infraestrutura institucional segura, com acesso restrito à equipe de pesquisa e previsão de descarte ou anonimização total após o período regulamentar de cinco anos. A autonomia dos sujeitos será garantida pela aplicação rigorosa do \sigla{TCLE}{Termo de Consentimento Livre e Esclarecido}, permitindo a desistência a qualquer momento sem ônus aos participantes.
+
+\section{Planejamento de Atividades Futuras}
+
+O planejamento para as etapas subsequentes visa transitar da \sigla{PoC}{Prova de Conceito} técnica para a validação empírica e sistêmica do framework. Confrontando o estado atual com os objetivos específicos definidos na proposta de mestrado, as seguintes frentes de trabalho foram elencadas para a conclusão do projeto:
+
+\begin{itemize}
+    \item \textbf{Modelagem Preditiva com \sigla{LSTMs}{\textit{Long Short-Term Memory}} e \sigla{GNNs}{\textit{Graph Neural Networks}}:} Implementação de redes neurais recorrentes do tipo \sigla{LSTMs}{\textit{Long Short-Term Memory}} para a predição de frustração em tempo real, analisando a latência cognitiva e padrões de micro-interações. Paralelamente, serão empregadas \sigla{GNNs}{Graph Neural Networks} para modelar a topologia do \sigla{DOM}{Document Object Model} como um grafo, permitindo identificar gargalos estruturais que elevam a carga cognitiva do usuário;
+    \item \textbf{Visão Computacional e Neurociência Visual (\sigla{CNNs}{Redes Neurais Convolucionais}):} Integração plena de modelos de Redes Neurais Convolucionais (\sigla{CNNs}{Redes Neurais Convolucionais}) para a detecção de inconsistências visuais e análise da integridade do \textit{layout} (Gestalt). O motor utilizará mapas de saliência para validar a hierarquia visual e o contraste perceptivo, simulando o processamento do córtex visual humano;
+    \item \textbf{Automatização Ampla de Heurísticas de Nielsen:} Desenvolvimento de algoritmos determinísticos para a auditoria contínua das 10 Heurísticas de Nielsen. Isso inclui o monitoramento automático da visibilidade do status do sistema (latência de resposta), prevenção de erros (validação de \textit{inputs} sensíveis) e consistência estética, traduzindo princípios qualitativos em métricas de código quantificáveis;
+    \item \textbf{Aprofundamento em Aspectos de \sigla{IHC}{Interação Humano-Computador} e Acessibilidade:} Expansão da cobertura do \textit{framework} para abranger critérios avançados de \sigla{IHC}{Interação Humano-Computador}, como a carga de trabalho mental (NASA-TLX computacional) e a eficácia das correções de \textit{Self-Healing} para usuários neurodivergentes;
+    \item \textbf{Implementação e Calibração do Índice $S_{GQUX}$:} Consolidação do modelo matemático de pontuação unificada. Este índice irá ponderar violações técnicas (\sigla{WCAG}\textit{{\textit{Web Content Accessibility Guidelines}}}), padrões comportamentais (\sigla{LSTMs}{\textit{Long Short-Term Memory}}) e a qualidade semântica (\sigla{LLMs}{Grandes Modelos de Linguagem}), utilizando o método \sigla{AHP}{\textit{Analytic Hierarchy Process}} para a definição rigorosa de pesos.
+\end{itemize}
+
+\section{Cronograma de Execução}
+
+Para o cumprimento do cronograma acadêmico e a finalização da dissertação, as etapas restantes foram distribuídas conforme a Tabela \ref{tab:cronograma_defesa}. O planejamento baseia-se em uma progressão lógica que prioriza a segurança ética e a robustez técnica antes da coleta de dados em larga escala.
+
+As atividades previstas para cada período são detalhadas a seguir:
+\begin{itemize}
+    \item \textbf{Mês 1 - Mês 2 (Aprovação e Recrutamento):} Finalização dos trâmites administrativos junto ao \sigla{CEP}{Comitê de Ética em Pesquisa} e início do recrutamento de especialistas e profissionais através de listas de discussão nacionais e técnica \textit{snowball};
+    \item \textbf{Mês 2 - Mês 4 (Coleta de Dados Multimétodos):} Execução simultânea do \textit{survey} nacional e das entrevistas semiestruturadas. Início das sessões de inspeção heurística e dos testes de usabilidade em ambiente controlado, garantindo a triangulação de dados qualitativos e quantitativos;
+    \item \textbf{Mês 4 - Mês 5 (Análise e Refinamento de IA):} Processamento dos dados coletados para calibração dos modelos preditivos (\sigla{LSTMs}{\textit{Long Short-Term Memory}} e \sigla{GNNs}{\textit{Graph Neural Networks}}) e do motor semântico (\sigla{LLMs}{Grandes Modelos de Linguagem}). Consolidação do índice $S_{GQUX}$ com base nos pesos derivados do método \sigla{AHP}{\textit{Analytic Hierarchy Process}};
+    \item \textbf{Mês 5 - Mês 6 (Escrita e Produção Científica):} Redação dos capítulos de resultados e discussão da dissertação, além da submissão de artigos científicos para periódicos e conferências de alto impacto (Qualis A);
+    \item \textbf{Mês 7 - Mês 8 (Qualificação e Defesa):} Realização do exame de qualificação, incorporação das sugestões da banca examinadora e finalização da defesa pública de Mestrado.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\caption{Cronograma de atividades remanescentes até a defesa.}
+\label{tab:cronograma_defesa}
+\begin{tabular}{l|c}
+\hline
+\textbf{Etapa / Atividade} & \textbf{Período Estimado} \\ \hline
+Aprovação Final pelo \sigla{CEP}{Comitê de Ética em Pesquisa} e Recrutamento & Mês 1 - Mês 2 \\ \hline
+Coleta de Dados (\textit{Surveys} e Testes de Usabilidade) & Mês 2 - Mês 4 \\ \hline
+Análise Integrada de Dados e Refinamento da IA & Mês 4 - Mês 5 \\ \hline
+Redação Final da Dissertação e Escrita de Artigos & Mês 5 - Mês 6 \\ \hline
+Qualificação e Ajustes Finais & Mês 7 \\ \hline
+\textbf{Defesa de Mestrado} & \textbf{Mês 8} \\ \hline
+\end{tabular}
+\end{table}
+
+%%adicionar uma subseção falando sobre os veículos que deseja enviar artigos, nacionais e internacionais.
+
+%%Adicionar os subseção sobre ameaças à validade do trabalho.

@@ -1,0 +1,625 @@
+Esta seção descreve o percurso metodológico adotado para o desenvolvimento e validação do \textit{UX Auditor}. A pesquisa caracteriza-se pela natureza aplicada e adota uma abordagem mista (quantitativa e qualitativa), estruturando-se em torno de dois pilares centrais:
+\begin{itemize}
+    \item \textbf{Arquitetura Distribuída:} Desenvolvimento de um ecossistema para análise de usabilidade via telemetria de eventos.
+    \item \textbf{Inteligência Computacional:} Aplicação de modelos para o processamento e interpretação automatizada dos dados coletados.
+\end{itemize}
+\subsection{Visão Geral do Fluxo do Projeto}
+
+O fluxo metodológico do \textit{UX Auditor} foi estruturado para garantir a integridade, a procedência e a segurança dos dados desde a captura no navegador do usuário final até a etapa de inferência analítica no \textit{backend}. O processo é regido por uma arquitetura orientada a eventos (\textit{Event-Driven Architecture}), o que permite o desacoplamento entre a coleta e o processamento, conforme ilustrado na lógica de microsserviços implementada no repositório do projeto.
+
+% Diagrama da arquitetura geral do ecossistema
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/arquitetura_ecossistema.png}
+    \caption{Visão geral da arquitetura distribuída do UX Auditor, ilustrando os principais componentes do ecossistema e suas interconexões. O diagrama apresenta o fluxo de dados desde a captura via extensão de navegador até o processamento analítico no backend, destacando a comunicação entre microsserviços.}
+    \label{fig:arquitetura_ecossistema}
+\end{figure}
+
+O ciclo de vida do dado dentro do ecossistema é segmentado em cinco fases macro:
+
+\begin{itemize}
+    \item \textbf{Captura e Instrumentação:} Nesta fase, o sistema atua na camada do cliente (\textit{Client-side}) através de uma extensão de navegador desenvolvida em \textit{TypeScript}. A instrumentação utiliza a biblioteca \textit{rrweb} para a gravação de mutações do \textit{Document Object Model} (DOM) e eventos de entrada. Esta técnica permite a reconstrução fiel da sessão sem a necessidade de gravação de vídeo, reduzindo o consumo de banda e preservando a privacidade;
+    
+    \item \textbf{Segurança e Identidade:} Para garantir a não-repúdio e a conformidade com a LGPD, o sistema integra-se ao \textit{Janus-IDP}, um provedor de identidade baseado no protocolo \textit{OAuth2} e \textit{OpenID Connect} (OIDC). Cada pacote de dados enviado é assinado digitalmente e validado via \textit{tokens} JWT (\textit{JSON Web Tokens}) utilizando o algoritmo de criptografia assimétrica RS256;
+    
+    \item \textbf{Ingestão e Mensageria:} Os dados brutos são transmitidos via requisições HTTPS para uma API de ingestão, que atua como um \textit{producer} em uma infraestrutura de mensageria baseada em \textit{RabbitMQ}. Esta abordagem garante que picos de tráfego não sobrecarreguem o sistema, permitindo que os eventos aguardem em fila (\textit{raw\_sessions}) para processamento assíncrono;
+    
+    \item \textbf{Armazenamento de Objetos:} Dada a natureza volumosa dos arquivos de sessão JSON, a persistência é realizada em um sistema de armazenamento de objetos compatível com a API S3 (\textit{MinIO}). Os dados são organizados hierarquicamente por \textit{buckets} de projetos e identificadores únicos de sessão ($session\_uuid$), otimizando a recuperação para auditorias futuras;
+    
+    \item \textbf{Processamento e Inferência Analítica:} A fase final compreende a execução de \textit{pipelines} de dados que transformam os eventos brutos em \textit{insights}. Utilizam-se algoritmos de \textit{Machine Learning} para detecção de anomalias cinemáticas e modelos de linguagem de larga escala (\textit{Large Language Models}) para a extração de métricas de sentimento e acessibilidade, gerando relatórios automatizados de conformidade e usabilidade.
+\end{itemize}
+
+% Diagrama do fluxo geral de dados
+\begin{figure}[ht]
+    \centering
+    \includegraphics[height=\textheight]{images/fluxo_geral_dados.png}
+    \caption{Fluxo completo do ciclo de vida dos dados no UX Auditor, desde a captura até a geração de \textit{insights}. O diagrama detalha as cinco fases macro do processamento: captura, segurança, ingestão, armazenamento e inferência analítica, evidenciando a arquitetura orientada a eventos.}
+    \label{fig:fluxo_geral_dados}
+\end{figure}
+
+% ----------
+\clearpage
+\section{UX Auditor Extension}
+
+A \textit{UX Auditor Extension} é uma ferramenta desenvolvida para transformar a forma como entendemos a experiência do usuário em ambiente real. Diferente de testes de usabilidade tradicionais, que muitas vezes dependem de laboratórios ou cenários controlados, esta extensão foca na coleta não intrusiva de dados comportamentais.
+
+O objetivo central é capturar a interação do usuário de forma fluida e silenciosa, consolidando uma arquitetura capaz de registrar fluxos de dados e métricas de \sigla{IHC}{Interação Humano-Computador}. Em suma, ela permite que pesquisadores e desenvolvedores visualizem como o \textit{software} é realmente utilizado, fundamentando melhorias de \sigla{UX}{\textit{User Experience}} em evidências concretas de uso cotidiano, conforme preconizado por \citeonline{nielsen1994}.
+
+\subsection{Arquitetura Sistêmica e Organização de Diretórios}
+
+A arquitetura da \textit{UX Auditor Extension} é fundamentada no padrão \textit{Manifest V3} do Google Chrome, que introduziu mudanças paradigmáticas na segurança e na gestão de recursos em extensões de navegador. A organização do projeto reflete uma separação de preocupações (\textit{Separation of Concerns}) rigorosa, necessária para garantir a resiliência em um ambiente onde o ciclo de vida dos componentes é gerenciado de forma volátil pelo navegador.
+
+\subsubsection{Responsabilidade dos Componentes}
+
+A estrutura de diretórios e arquivos é dividida em três domínios de execução distintos:
+
+\begin{itemize}
+    \item \textbf{Camada de Orquestração (\textit{Service Worker}):} Localizada em \texttt{src/scripts/background.js}, esta camada atua como o núcleo lógico do sistema. Diferente das versões anteriores (\textit{Manifest V2}), o \textit{Service Worker} é baseado em eventos e não possui estado persistente em memória \sigla{RAM}{\textit{Random Access Memory}} contínua. Ele é responsável pela coordenação de estado global, persistência de dados via \texttt{chrome.storage.local} e a interface visual de baixo nível (\sigla{API}{\textit{Application Programming Interface}} \textit{Badge});
+    \item \textbf{Camada de Captura (\textit{Content Script}):} O arquivo \texttt{src/scripts/content.js} representa a ponte entre a extensão e o \sigla{DOM}{\textit{Document Object Model}} da página \textit{web} alvo. Ele opera no contexto de cada aba, injetando o mecanismo de captura do \textit{rrweb} e gerenciando \textit{buffers} de eventos locais para minimizar a frequência de comunicações interprocessos;
+    \item \textbf{Camada de Interface (\textit{Popup}):} Desenvolvida com \textit{React 19}, a interface em \texttt{src/popup/} fornece o controle administrativo para o pesquisador. Sua responsabilidade é puramente declarativa, servindo como um painel de monitoramento do \textit{status} da gravação e um gatilho para comandos de inicialização e exportação.
+\end{itemize}
+
+% Diagrama da arquitetura da extensão
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/diagrama_arquitetura_extensao.png}
+    \caption{Arquitetura de comunicação entre Service Worker, Content Script e Popup no Manifest V3. O diagrama ilustra o fluxo de mensagens assíncronas entre as três camadas de execução, destacando o isolamento de contextos e a comunicação via API chrome.runtime.}
+    \label{fig:arquitetura_extensao}
+\end{figure}
+
+\subsubsection{Configuração e Ciclo de Vida do Manifesto}
+
+O arquivo \texttt{manifest.json} não é meramente um arquivo de metadados, mas a definição formal de privilégios do sistema. Seguindo o Princípio de Menor Privilégio, a extensão utiliza a permissão \texttt{activeTab} em detrimento de permissões amplas de leitura, garantindo que o acesso ao conteúdo da página só ocorra mediante interação explícita do usuário. O carregamento segue um fluxo determinístico iniciado pela validação do esquema pelo Chrome, seguido pelo registro do \textit{Service Worker} e o pré-registro dos \textit{Content Scripts} para injeção automática em padrões de \sigla{URL}{\textit{Uniform Resource Locator}} correspondentes a \texttt{<all\_urls>}.
+
+\subsection{Mecanismo de Captura e Fidelidade de Dados}
+
+O cerne tecnológico da ferramenta reside na utilização da biblioteca \textit{rrweb} (\textit{Record and Replay the Web}), selecionada por sua capacidade de reconstruir sessões com fidelidade de \textit{pixel} sem o \textit{overhead} computacional e de largura de banda associado à gravação de vídeo tradicional \cite{xu2021}.
+
+\subsubsection{Captura de Mutações via \textit{Snapshot} Incremental}
+
+Diferente de ferramentas de captura de tela, o \textit{rrweb} opera através do registro de mutações do DOM e eventos de entrada. O modelo matemático da captura pode ser expresso pela composição de um estado inicial e uma série temporal de mudanças:
+
+\begin{equation}
+S_t = S_0 + \sum_{i=1}^{n} \Delta_i
+\end{equation}
+
+Onde $S_0$ representa o \textit{snapshot} completo inicial (serialização do DOM) e $\Delta_i$ representa cada mutação incremental (adição ou remoção de nós, mudanças de atributos ou eventos de interação). Este método permite que o sistema armazene apenas o que mudou, reduzindo drasticamente o tamanho do arquivo final.
+
+\subsubsection{Estratégias de Amostragem e 
+\textit{Performance}}
+
+Para evitar a degradação da experiência do usuário auditado, um fator crítico em testes de usabilidade para evitar o viés de \textit{performance} do sistema,, a extensão implementa uma lógica de \textit{throttling} (amostragem) para eventos de alta frequência:
+
+\begin{itemize}
+    \item \textbf{\textit{Mouse Movement}:} Amostrado a cada 50ms, resultando em uma frequência de 20 Hz, suficiente para visualização de trajetórias sem sobrecarga do processador;
+    \item \textbf{\textit{Scroll}:} Amostrado a cada 150ms, o que representa uma redução de aproximadamente 89\% no volume de dados gerado por este evento específico, mantendo a percepção de fluidez no \textit{replay}.
+\end{itemize}
+
+Ademais, o sistema utiliza \textit{snapshots} completos periódicos (\texttt{checkoutEveryNth: 200}), garantindo pontos de restauração que permitem o avanço rápido (\textit{seeking}) durante a análise posterior sem a necessidade de reprocessar todos os eventos desde o início da sessão.
+
+\subsection{Fluxo de Dados e Comunicação Interprocessos}
+
+Dada a natureza isolada dos ambientes de execução em extensões Chrome, a comunicação ocorre através da API \texttt{chrome.runtime.sendMessage}, estabelecendo um protocolo de mensagens assíncronas.
+
+\subsubsection{Bufferização e Persistência}
+
+O sistema de captura implementa um mecanismo de \textit{buffer} em dois níveis para otimizar a escrita em disco e o uso de memória:
+
+\begin{enumerate}
+    \item \textbf{\textit{Buffer} de Conteúdo (Local):} No \textit{Content Script}, os eventos capturados são acumulados em um \textit{array} de tamanho $N=50$;
+    \item \textbf{\textit{Flush} de \textit{Buffer}:} Ao atingir o limite, o \textit{buffer} é enviado via mensagem ao \textit{Service Worker}. Esta abordagem de processamento em lote reduz a latência de comunicação e o consumo de energia;
+    \item \textbf{Persistência no \textit{Storage}:} O \textit{Service Worker} recebe o lote e realiza uma operação de mesclagem no \texttt{chrome.storage.local}. 
+\end{enumerate}
+
+A latência total de persistência ($T_{p}$) de um evento pode ser modelada como:
+
+\begin{equation}
+T_{p} = T_{captura} + T_{buffer} + T_{mensagem} + T_{storage}
+\end{equation}
+
+O uso de \texttt{chrome.storage.local} é justificado pelo limite de armazenamento significativamente superior (aproximadamente 10 MB) em comparação ao \textit{storage.sync}, permitindo sessões de auditoria prolongadas.
+
+\subsection{Segurança, Privacidade e Ética na Coleta}
+
+No contexto de pesquisa acadêmica, a proteção de \sigla{PII}{\textit{Personally Identifiable Information}} (Dados Pessoais Sensíveis) é mandatória. A \textit{UX Auditor Extension} implementa salvaguardas nativas em sua lógica de captura.
+
+\subsubsection{Mascaramento Automático de \textit{Inputs}}
+
+Através da configuração \texttt{maskAllInputs: true}, o sistema aplica uma função de transformação em tempo real sobre todos os campos de entrada do usuário (\texttt{<input>}, \texttt{<textarea>}). Matematicamente, o dado capturado ($D_{c}$) é uma projeção mascarada do dado real ($D_{r}$):
+
+\begin{equation}
+D_{c} = \text{mask}(D_{r})
+\end{equation}
+
+Isso garante que senhas, e-mails ou dados financeiros nunca saiam da memória volátil da página de forma legível, preservando o anonimato conforme as diretrizes de ética em pesquisa.
+
+\subsubsection{Localidade dos Dados}
+
+A arquitetura é estritamente \textit{offline-first}. Nenhum dado de interação é transmitido para servidores de telemetria externos durante a gravação. A exportação ocorre manualmente via geração de um objeto \textit{Blob} no contexto do navegador, garantindo que o controle sobre os dados coletados permaneça inteiramente com o pesquisador no ambiente local.
+
+\subsection{Interface de Controle e Sincronização em Tempo Real}
+
+O \textit{Popup} da extensão, construído em \textit{React 19}, utiliza o paradigma de programação reativa para refletir o estado do \textit{Service Worker}.
+
+\subsubsection{Sincronização por \textit{Polling}}
+
+Devido às restrições de ciclo de vida do \textit{Manifest V3}, onde o \textit{Service Worker} pode ser suspenso, a interface implementa um mecanismo de \textit{polling} a cada 1000ms para recuperar o \textit{status} de gravação e o \textit{timestamp} de início. O tempo decorrido ($\Delta t$) é calculado dinamicamente:
+
+\begin{equation}
+\Delta t = t_{atual} - t_{início}
+\end{equation}
+
+Este cálculo permite que, mesmo que o pesquisador feche e reabra o \textit{popup}, o cronômetro exiba o tempo de sessão preciso sem a necessidade de um processo de fundo persistente consumindo \sigla{CPU}{Central Processing Unit}.
+
+\subsubsection{Fluxo de Finalização e \textit{Download}}
+
+O encerramento de uma sessão de auditoria segue uma sequência crítica de \textit{Stop-and-Flush}. Ao clicar em parar, o \textit{Service Worker} notifica o \textit{Content Script} para esvaziar qualquer \textit{buffer} remanescente. Somente após a confirmação do \textit{flush}, o sistema consolida o \textit{array} total de eventos e gera um arquivo \sigla{JSON}{\textit{JavaScript Object Notation}} formatado como \texttt{ux-session-[timestamp].json}.
+
+\subsection{Justificativa Técnica}
+
+A escolha do \textit{stack} tecnológico, \textit{Vite}, \textit{React}, \textit{rrweb} e \textit{CRXJS}, reflete a busca por um ambiente de desenvolvimento de alta fidelidade e \textit{performance}. O uso do \textit{Vite} com o \textit{plugin} \textit{CRXJS} permite o \textit{Hot Module Replacement} (\textit{HMR}) em extensões, um avanço técnico que acelera o ciclo de iteração da ferramenta. Academicamente, a ferramenta preenche uma lacuna entre ferramentas comerciais proprietárias e a necessidade de soberania de dados em pesquisas de IHC, fornecendo uma base sólida para auditorias de usabilidade rigorosas e reprodutíveis.
+
+\subsection{Conclusão da Metodologia do UX Auditor Extension}
+
+O \textit{UX Auditor Extension} foi projetado sob o paradigma de descentralização de carga, transferindo a inteligência de captura e o tratamento primário de dados para o \textit{client-side}. Esta decisão de \textit{design} visa garantir a escalabilidade da ferramenta, permitindo que o processamento pesado de mutações do DOM ocorra de forma isolada no navegador do usuário, sem onerar a infraestrutura de \textit{backend}.
+
+% ----------
+\clearpage
+\section{UX Auditor Dashboard}
+
+O \textit{UX Auditor Dashboard} configura-se como a plataforma analítica central voltada à interpretação e visualização dos dados de usabilidade coletados. O sistema fundamenta-se na integração de duas camadas tecnológicas distintas: a reconstrução de eventos de interface através do protocolo \textit{rrweb}, que garante a reprodução fidedigna da experiência do usuário, e a aplicação de modelos de Inteligência Artificial para a geração de diagnósticos automatizados. Esta infraestrutura consolida um ambiente de análise assistida, provendo aos não-especialistas em \sigla{UX}{\textit{User Experience}} subsídios técnicos para a identificação de atritos e a validação de hipóteses de \textit{design} \cite{nielsen1994}.
+
+\subsection{Mapeamento de Diretórios e Responsabilidade Sistêmica}
+
+A estrutura de diretórios do projeto foi projetada para suportar a escalabilidade horizontal de funcionalidades, seguindo padrões modernos de engenharia de \textit{software}:
+
+\begin{itemize}
+    \item \textbf{\texttt{components/} (\sigla{UI}{User Interface} \& Interatividade):} Camada responsável pela implementação de componentes atômicos e moleculares. O uso de bibliotecas \textit{headless}, especificamente a \textit{Radix UI}, garante que o comportamento de acessibilidade seja nativo e em conformidade com as diretrizes \sigla{WCAG}{\textit{Web Content Accessibility Guidelines}}. O \textit{framework} \textit{Tailwind CSS} é aplicado para prover uma camada estética de alta densidade informativa no estilo \textit{Dark/Neon}, visando a minimização do \textit{runtime} de \sigla{CSS}{\textit{Cascading Style Sheets}};
+    
+    \item \textbf{\texttt{hooks/} (Lógica de Estado e Sincronia):} Centraliza a lógica de observação temporal do sistema. O \textit{hook} customizado \texttt{usePlayerSync} arbitra a comunicação entre o módulo \textit{rrweb-player} e os componentes de telemetria, garantindo que o estado global da aplicação esteja em estrita conformidade com o \textit{timestamp} da sessão analisada;
+    
+    \item \textbf{\texttt{services/} (Comunicação e \sigla{BFF}{Backend for Frontend}):} Esta camada isola as chamadas para o \textit{cluster} de inferência desenvolvido em \textit{Python} e \textit{FastAPI}. Realiza o \textit{parsing} de tipos via \textit{TypeScript}, assegurando que o contrato de dados (\textit{schema}) seja respeitado antes da renderização em tela.
+\end{itemize}
+
+\section{Reconstrução de Sessão e Lógica do rrweb-player}
+
+Diferente de sistemas de auditoria baseados em vídeo rasterizado, o \textit{dashboard} utiliza a serialização de mutações do \sigla{DOM}{\textit{Document Object Model}}. Esta escolha é tecnicamente superior para fins acadêmicos e diagnósticos, pois permite a inspeção do código-fonte exato no momento da falha de usabilidade \cite{rrweb2023}.
+
+\subsection{O Funcionamento do Sandbox (iframe)}
+
+O \textit{rrweb-player} reconstrói a experiência do usuário dentro de um contexto isolado (\textit{sandbox}). O \textit{dashboard} interpreta um \textit{stream} de eventos \sigla{JSON}{\textit{JavaScript Object Notation}} que contém um \textit{Full Snapshot} (cópia serializada do \sigla{DOM}{\textit{Document Object Model}} inicial) e \textit{Incremental Snapshots} (mutações de nós, atributos, interações de \textit{mouse} e entradas de teclado).
+
+O custo computacional de reconstrução ($C_r$) é minimizado pela técnica de \textit{Snapshot} Diferencial, onde apenas as alterações de estado são processadas entre os \textit{frames} analíticos. Tal abordagem permite que sessões extensas, de até 60 minutos, sejam executadas sem degradação de memória significativa no navegador do auditor.
+
+% Diagrama do fluxo de reconstrução do DOM
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/fluxo_reconstrucao_dom.png}
+    \caption{Fluxo de Reconstrução de Sessão via Mutações de DOM. O diagrama ilustra o processo de serialização e reconstrução de sessões implementado pelo rrweb, desde o snapshot inicial até a reprodução no player, destacando a técnica de snapshot diferencial para otimização de desempenho.}
+    \label{fig:fluxo_rrweb}
+\end{figure}
+
+\subsection{Sincronização de Insights e Janela Deslizante}
+
+A correlação entre os \textit{insights} gerados pela IA e a linha do tempo do \textit{replay} é governada por uma função de proximidade temporal. Para evitar o \textit{overload} cognitivo do auditor, implementou-se uma Janela Deslizante (\textit{Sliding Window}).
+
+Seja $T_{insight}$ o \textit{timestamp} de uma anomalia detectada e $T_{current}$ o tempo atual do \textit{player}. O \textit{insight} é promovido à interface de visualização ativa apenas se a condição expressa na Equação \ref{eq:sliding_window} for satisfeita:
+
+\begin{equation}
+| T_{insight} - T_{current} | \leq \Delta t
+\label{eq:sliding_window}
+\end{equation}
+
+Onde $\Delta t = 1500ms$. Esta constante foi calibrada para alinhar o tempo de reação humana à percepção visual do erro na interface, conforme estudos de psicologia cognitiva aplicada ao \textit{design} de sistemas.
+
+\section{Métricas de UX, Heurísticas e Formalismo Matemático}
+
+O \textit{dashboard} atua como um motor de tradução semântica, convertendo \textit{scores} psicométricos brutos em estados de jornada compreensíveis através do módulo \texttt{SemanticDiagnostics.tsx}.
+
+\subsection{Formalização dos Scores de Acessibilidade}
+
+Os \textit{scores} de frustração ($F$), confusão ($C$) e probabilidade de sucesso ($P_s$) são normalizados para garantir a consistência dos gráficos de radar e \textit{heatmaps}. A normalização linear segue a fórmula descrita na Equação \ref{eq:norm}:
+
+\begin{equation}
+S_{norm} = \frac{S_{raw} - \min(S)}{\max(S) - \min(S)} \times 10
+\label{eq:norm}
+\end{equation}
+
+Esta escala decimal (0-10) permite que o auditor compare rapidamente diferentes sessões sob uma mesma métrica de severidade.
+
+\subsection{Determinação Automática de Estados Cognitivos}
+
+O sistema aplica heurísticas de especialista para classificar a jornada do usuário. O estado qualitativo ``\textit{Em Loop}'' (Frustração Crítica) é definido matematicamente pela interseção de altos níveis de frustração e baixa eficácia:
+
+\begin{equation}
+\text{\textit{Status}} = 
+\begin{cases} 
+\text{\textit{Looping}} & \text{se } F > 70 \land P_s < 30 \\
+\text{Errático} & \text{se } C > 70 \land \text{Barreiras} \geq 2 \\
+\text{Progredindo} & \text{caso contrário}
+\end{cases}
+\end{equation}
+
+\section{Segurança e Fluxo de Autenticação (Janus-IDP)}
+
+Dada a sensibilidade dos dados de sessões de usuários e a necessidade de proteção de \sigla{PII}{\textit{Personally Identifiable Information}}, a interface de comunicação com a \sigla{API}{\textit{Application Programming Interface}} e o sistema de identidade (\textit{Janus-IDP}) segue protocolos de segurança rigorosos.
+
+\subsection{Ciclo de Vida do JWT e Segurança de Transporte}
+
+A autenticação é gerida via \sigla{JWT}{\textit{JSON Web Token}}. O fluxo de segurança é composto por três etapas fundamentais:
+
+\begin{enumerate}
+    \item \textbf{\textit{Handshake} Inicial:} O \textit{Dashboard} solicita o \textit{token} ao \textit{Janus-IDP} via canal seguro (\sigla{TLS}{\textit{Transport Layer Security}} 1.3);
+    \item \textbf{Armazenamento:} O \textit{token} é mantido em memória ou em \textit{cookies} com a \textit{flag} \texttt{HttpOnly}, mitigando vetores de ataque como o \sigla{XSS}{\textit{Cross-Site Scripting}};
+    \item \textbf{Renovação Silenciosa:} Implementação de \textit{Refresh Tokens} para garantir a continuidade da análise sem a exposição de credenciais de longa duração no \textit{frontend}.
+\end{enumerate}
+
+\section{Análise de Dependências e Justificativa Acadêmica}
+
+A seleção do ecossistema técnico fundamenta-se em requisitos de Fidelidade Diagnóstica e robustez sistêmica:
+
+\begin{itemize}
+    \item \textbf{Next.js/React:} Escolhidos pela capacidade de gerenciamento do \textit{Virtual DOM}, o que facilita a sincronia com o \sigla{DOM}{\textit{Document Object Model}} serializado pelo \textit{rrweb};
+    \item \textbf{Zod/\textit{React Hook Form}:} Utilizados para garantir a integridade referencial dos dados. Arquivos de sessão malformados são rejeitados na camada de \textit{client}, poupando recursos de processamento no \textit{backend};
+    \item \textbf{Lucide React \& Recharts:} Bibliotecas de visualização que permitem a representação semântica de dados complexos, transformando telemetria bruta em conhecimento acionável para o auditor.
+\end{itemize}
+
+\section{Justificativa Técnica e Manutenibilidade}
+
+A centralização da lógica de interpretação de heurísticas no \textit{frontend} (\textit{Client-Side}) é uma decisão de \textit{design} que favorece a flexibilidade. Ao manter as regras de decisão dissociadas do modelo de IA, a equipe de \textit{UX} pode ajustar os limiares de frustração e confusão em tempo real, sem necessidade de re-treinamento de modelos ou novos \textit{deploys} de infraestrutura.
+
+A integração de bibliotecas \textit{headless} como \textit{Shadcn/ui} garante que o sistema seja acessível (\textit{WAI-ARIA compliant}) e visualmente consistente, mantendo a identidade necessária para um \textit{dashboard} de monitoramento técnico de alto nível.
+
+\section{Conclusão da Metodologia do UX Auditor Dashboard}
+
+O \textit{UX Auditor Dashboard} constitui a interface que permite fundir o rigor da reconstrução técnica com a inteligência analítica. O fluxo de informação, que transita de uma visão macro (Relatório Geral) para uma visão micro (\textit{Player} Detalhado), permite que o auditor realize uma triagem assistida. Neste modelo, a IA identifica o fenômeno, enquanto o \textit{dashboard} provê a evidência técnica irrefutável para a correção de falhas de acessibilidade e usabilidade \cite{shneiderman2016}.
+
+% ----------
+\clearpage
+\section{UX Auditor API}
+
+A \sigla{API}{\textit{Application Programming Interface}} \textit{UX Auditor} constitui a espinha dorsal de processamento e inteligência do sistema, atuando como o motor de \textit{backend} especializado na análise quantitativa e qualitativa da \sigla{UX}{\textit{User Experience}}. O sistema fundamenta-se em uma arquitetura orientada a serviços e processamento assíncrono, projetada para transformar \textit{logs} técnicos brutos de telemetria, capturados via protocolo \textit{rrweb}, em \textit{insights} semânticos e psicométricos acionáveis. Através da integração harmônica entre heurísticas determinísticas, algoritmos de Machine Learning e \sigla{LLMs}{\textit{Large Language Models}}, a \textit{API} provê uma infraestrutura resiliente para a automação de auditorias de interface, garantindo a integridade dos dados e a escalabilidade necessária para o tratamento de fluxos complexos de interação humana.
+
+\subsection{Arquitetura Sistêmica e Organização de Diretórios}
+
+A \textit{UX Auditor API} é fundamentada em uma arquitetura de microserviços orientada a eventos, projetada para suportar a alta volatilidade e o volume de dados provenientes da biblioteca \textit{rrweb}. A organização do código segue o padrão de Camadas de Responsabilidade, garantindo que a lógica de negócio (Análise de \textit{UX}) permaneça isolada das interfaces de entrada (\textit{REST API}) e dos mecanismos de persistência \cite{martin2017}.
+
+\subsubsection{Estrutura de Camadas e Separação de Preocupações}
+
+A estrutura de diretórios do projeto reflete a modularidade necessária para a escalabilidade do motor semântico:
+
+\begin{itemize}
+    \item \textbf{\texttt{routes/} (\textit{Controllers}):} Atuam como a porta de entrada para requisições \sigla{HTTP}{\textit{Hypertext Transfer Protocol}}, lidando com o contrato \textit{RESTful} e a validação inicial de esquemas via \textit{Pydantic};
+    \item \textbf{\texttt{services/} (\textit{Business Logic}):} Camada central onde residem o \textit{SessionPreprocessor}, o \textit{MLAnalyzer} e o \textit{HeuristicAnalyzer}. Esta camada é agnóstica em relação ao banco de dados, focando puramente na transformação de dados brutos em métricas de usabilidade;
+    \item \textbf{\texttt{semantic/} (\textit{Intelligent Layer}):} Módulo especializado que orquestra a comunicação com \textit{LLMs}, gerindo \textit{prompts} e contextos de jornada;
+    \item \textbf{\texttt{repositories/} (\textit{Data Access}):} Implementa o padrão \textit{Repository} utilizando \textit{SQLModel}, mediando a interação entre os modelos \textit{Python} e o \textit{PostgreSQL}.
+\end{itemize}
+
+Esta organização garante a Inversão de Dependência, permitindo que, por exemplo, o provedor de \textit{LLM} seja substituído sem alterar a lógica de pré-processamento de eventos.
+
+\subsection{Ingestão e Processamento Assíncrono de Telemetria}
+
+A ingestão de eventos \textit{rrweb} apresenta um desafio de engenharia devido à densidade dos pacotes \sigla{JSON}{\textit{JavaScript Object Notation}}, que capturam cada mutação do \sigla{DOM}{\textit{Document Object Model}} e movimento de \textit{mouse}.
+
+\subsubsection{Fluxo de Ingestão e Mensageria}
+
+Para garantir a disponibilidade do sistema e a baixa latência para o cliente de captura (extensão), a \textit{API} utiliza um modelo de processamento diferido. Ao receber uma carga massiva no \textit{endpoint} \texttt{/ingest}, o sistema realiza apenas a validação de esquema e publica a mensagem em uma fila \textit{RabbitMQ} (utilizando \textit{Quorum Queues} para máxima durabilidade).
+
+O ciclo de vida de uma auditoria inicia-se com o recebimento do \textit{payload}. O \textit{Worker IO} consome a fila e realiza a persistência binária no \textit{Garage} (\sigla{S3}{\textit{Simple Storage Service}}). Esta separação é crítica: dados volumosos de telemetria são armazenados como objetos, enquanto apenas os metadados e os \textit{insights} processados são destinados ao banco de dados relacional \textit{PostgreSQL}, evitando o inchaço e a degradação de performance das consultas \sigla{SQL}{\textit{Structured Query Language}}.
+
+% Diagrama do fluxo de ingestão da API
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/fluxo_ingestao_api.png}
+    \caption{Fluxo de ingestão e processamento assíncrono de telemetria na UX Auditor API. O diagrama apresenta a arquitetura de mensageria baseada em RabbitMQ, o consumo por workers e a separação entre armazenamento de objetos (S3/MinIO) e metadados relacionais (PostgreSQL).}
+    \label{fig:fluxo_ingestao_api}
+\end{figure}
+
+\subsection{Metodologia de Pré-processamento Otimizado}
+
+A análise de sessões de usuário exige a redução da dimensionalidade dos dados brutos para torná-los processáveis por algoritmos de \sigla{IA}{Inteligência Artificial}. O módulo \textit{SessionPreprocessor} executa uma estratégia de \textit{Single Pass} $O(N)$, onde $N$ representa o número de eventos na sessão.
+
+\subsubsection{Estruturação em Buckets e Flattening do DOM}
+
+Durante a iteração única, o sistema categoriza os dados em três estruturas otimizadas:
+
+\begin{enumerate}
+    \item \textbf{\textit{Kinematic Vectors}:} Extração de coordenadas $\{x, y\}$ e \textit{timestamps} para análise cinemática;
+    \item \textbf{\textit{User Actions}:} Filtragem de interações semânticas (cliques, \textit{inputs}, mudanças de \sigla{URL}{Uniform Resource Locator});
+    \item \textbf{\textit{DOM Semantic Map}:} Reconstrução de uma árvore simplificada do estado da interface.
+\end{enumerate}
+
+O algoritmo de \textit{DOM Flattening} é uma peça chave para a viabilidade do uso de \textit{LLMs}. Ele remove elementos redundantes como \texttt{<script>} e \texttt{<style>}, mantendo apenas atributos \sigla{ARIA}{\textit{Accessible Rich Internet Applications}} e metadados de acessibilidade. A representação temporal é normalizada através de deltas relativos, facilitando a detecção de pausas cognitivas:
+
+\begin{equation}
+\Delta t_i = t_i - t_{start}
+\end{equation}
+
+\subsection{Análise Multimodal: Heurística, ML e IA Semântica}
+
+O motor de análise do \textit{UX Auditor} é híbrido, combinando a precisão do cálculo determinístico com a profundidade da inferência probabilística.
+
+% Diagrama do motor de análise multimodal
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/motor_analise_multimodal.png}
+    \caption{Motor de análise multimodal do UX Auditor. O diagrama ilustra a integração das três camadas de inteligência: heurísticas determinísticas para detecção de padrões conhecidos, algoritmos de Machine Learning (Isolation Forest) para identificação de anomalias comportamentais, e modelos de linguagem de larga escala (LLMs) para interpretação semântica e geração de narrativas qualitativas.}
+    \label{fig:motor_analise_multimodal}
+\end{figure}
+
+\subsubsection{Detecção de Anomalias via Isolation Forest}
+
+Para identificar comportamentos erráticos, o sistema utiliza o algoritmo \textit{Isolation Forest}, que se destaca por detectar \textit{outliers} em dados multivariados sem supervisão prévia \cite{liu2008}. O modelo analisa vetores cinemáticos baseando-se na Velocidade Instantânea ($v_i$) e na Variação Angular ($\Delta \theta_i$):
+
+\begin{equation}
+v_i = \frac{\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}}{t_i - t_{i-1}}
+\end{equation}
+
+\begin{equation}
+\theta_i = \operatorname{atan2}(y_i - y_{i-1}, x_i - x_{i-1})
+\end{equation}
+
+Picos súbitos de torque (mudança de direção) ou velocidade inconsistente são sinalizados como anomalias comportamentais, sugerindo possível confusão ou dificuldades motoras do usuário.
+
+\subsubsection{Heurística de Rage Clicks}
+
+A frustração técnica é capturada via heurística determinística. Um \textit{Rage Click} é definido matematicamente como um \textit{cluster} de $N$ cliques (onde $N \geq 3$) que ocorrem dentro de uma janela temporal $\Delta T \leq 1000$ms e uma vizinhança espacial $D \leq 30$px. Esta regra permite diagnosticar falhas imediatas de responsividade na interface.
+
+\subsection{Motor Semântico e Integração com LLMs}
+
+A inovação desta proposta reside no \textit{Semantic Engine}, que converte métricas frias em narrativas qualitativas (\sigla{NLG}{\textit{Natural Language Generation}}).
+
+\subsubsection{Estruturação de Prompts e Injeção de Contexto Heurístico}
+
+A interação com os \textit{LLMs} (especificamente o modelo \textit{NousResearch Hermes 405B}) ocorre através de um \textit{System Prompt} estruturado. Este \textit{prompt} atua como um arcabouço de conhecimento que injeta as Heurísticas de Usabilidade de \citeonline{nielsen1994} e os princípios de acessibilidade \sigla{WAI-ARIA}{\textit{Web Accessibility Initiative - Accessible Rich Internet Applications}} no contexto da análise.
+
+A lógica de injeção de contexto segue uma estrutura de \textit{Few-Shot Prompting} e \textit{Chain-of-Thought} (\sigla{CoT}{\textit{Chain-of-Thought}}), obrigando o modelo a raciocinar sobre os dados antes de emitir um veredito:
+
+\begin{itemize}
+    \item \textbf{Contexto do Sistema:} Define o papel do modelo como um Auditor Especialista em \textit{UX} e Acessibilidade;
+    \item \textbf{Injeção de Metadados:} O \textit{backend} insere a descrição da interface (extraída via \textit{DOM Flattening}) e a narrativa de ações gerada pelo módulo \textit{NLG};
+    \item \textbf{Diretiva de Raciocínio:} O modelo é instruído a identificar discrepâncias entre a intenção do usuário e a resposta do sistema.
+\end{itemize}
+
+\subsubsection{Análise de Coerência de Jornada via Espaços Vetoriais}
+
+Esta subseção detalha a avaliação da eficiência da navegação do usuário através da aplicação, utilizando técnicas de processamento de linguagem natural e geometria computacional para detectar estagnação semântica.
+
+\begin{itemize}
+    \item \textbf{Quantificação da Estagnação:} O sistema utiliza modelos de \textit{embeddings} para converter \textit{URLs} e interações em vetores numéricos em um espaço latente.
+    \item \textbf{Similaridade de Cosseno:} A coerência entre estados consecutivos da aplicação é validada matematicamente para identificar \textit{loops} de navegação ou comportamentos circulares:
+    \begin{equation}
+    \text{similarity} = \frac{\mathbf{A} \cdot \mathbf{B}}{\|\mathbf{A}\| \|\mathbf{B}\|}
+    \end{equation}
+    \item \textbf{Interpretação de Intencionalidade:} O \textit{LLM} é acionado para interpretar a intenção por trás do fluxo, diferenciando uma exploração deliberada de uma desorientação por falha de \textit{design}.
+\end{itemize}
+
+\subsubsection{Análise Psicométrica e Inferência de Carga Cognitiva}
+
+A dimensão psicométrica foca na tradução de micro-comportamentos motores e temporais em estados mentais subjetivos.
+
+\begin{itemize}
+    \item \textbf{Métrica de Hesitação de Navegação:} O \textit{backend} monitora intervalos de inatividade. Um evento de hesitação é registrado quando o tempo de resposta excede significativamente a média basal:
+    \begin{equation}
+    \text{Hesitation} = \begin{cases} 1, & \text{se } (t_{i} - t_{i-1}) > 3000\text{ms} \\ 0, & \text{caso contrário} \end{cases}
+    \end{equation}
+    \item \textbf{Escalonamento de Carga:} A densidade desses eventos alimenta um \textit{prompt} que instrui o \textit{LLM} a realizar uma avaliação psicométrica, resultando em uma escala \textit{Likert} de 1 a 5 para Carga Cognitiva e Nível de Frustração.
+\end{itemize}
+
+\subsubsection{Lógica de Tokenização e Resumo de Sessões Longas}
+
+Devido ao limite de janelas de contexto das \textit{LLMs}, sessões extensas passam por um processo de Resumo Hierárquico. O arquivo \texttt{semantic\_engine.py} utiliza uma técnica de Tokenização Semântica: sessões são divididas em \textit{chunks} de 2 minutos, onde apenas blocos com Eventos Críticos são enviados com detalhamento total (\textit{High-Fidelity Context}).
+
+\subsubsection{Self-Healing: Do Insight à Sugestão de Código}
+
+O fechamento do ciclo metodológico ocorre quando o Motor Semântico identifica a causa raiz de um problema. O sistema utiliza o contexto do \textit{DOM} preservado para gerar um \textit{Patch} de Correção, sugerindo, por exemplo, a adição de atributos \textit{aria-label} para mitigar confusões detectadas.
+
+\subsection{Segurança e Infraestrutura de Identidade}
+
+A segurança do ecossistema é regida pelo protocolo \sigla{OIDC}{OpenID Connect} através do \textit{Janus IDP}. A \textit{API} opera como um \textit{Resource Server}, validando tokens \sigla{JWT}{\textit{JSON Web Token}} em cada requisição através de um \textit{middleware} de autenticação. A assinatura dos tokens segue o padrão:
+
+\begin{equation}
+\text{Signature} = \text{HMAC-SHA256}(\text{header} + "." + \text{payload}, \text{secret})
+\end{equation}
+
+\subsection{Persistência de Dados e Modelagem Relacional (SQLModel)}
+
+A camada de persistência utiliza o \textit{SQLModel}, combinando a validação de tipos do \textit{Pydantic} com a robustez do \textit{SQLAlchemy}. Esta escolha garante que as estruturas de dados validadas durante o processamento sejam as mesmas persistidas no banco de dados.
+
+% Diagrama de entidade-relacionamento
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/diagrama_entidade_relacionamento.png}
+    \caption{Modelagem Relacional das Entidades de Auditoria. O diagrama apresenta a estrutura de tabelas do banco de dados PostgreSQL, destacando as relações entre sessões, eventos, insights gerados e metadados de usuários, com foco na integridade referencial e otimização para consultas analíticas.}
+    \label{fig:erd_diagram}
+\end{figure}
+
+O fluxo de escrita utiliza uma lógica de Idempotência de Registro, assegurando que reprocessamentos realizem um \textit{upsert} em vez de duplicação:
+
+\begin{equation}
+PK_{UXAuditor} = UUID_{JanusIDP}
+\end{equation}
+
+\clearpage
+\subsection{Conclusão da Metodologia do UX Auditor API}
+
+A \textit{UX Auditor API} consolida-se como o núcleo de inteligência do ecossistema, transformando a volatilidade de eventos brutos de telemetria em conhecimento estruturado. Através de uma arquitetura híbrida que integra a previsibilidade das heurísticas, o rigor estatístico do \textit{Machine Learning} não supervisionado e a profundidade interpretativa dos \textit{LLMs}, o sistema transcende a coleta de dados para realizar uma auditoria semântica fundamentada. O \textit{backend} atua como um instrumento de medição psicométrica digital, permitindo a identificação da causa raiz das frustrações dos usuários baseada em evidências científicas de experiência.
+
+% ----------
+\clearpage
+\section{Janus-IDP}
+
+O sistema \textit{Janus-IDP} (\textit{\sigla{IDP}{Identity Provider}}) constitui a espinha dorsal de segurança do ecossistema, operando como uma Autoridade Confiável (\textit{Trusted Authority}) em um modelo de Federação de Identidades \cite{harder2024}. Sob o prisma da engenharia de software, sua responsabilidade sistêmica transcende a verificação de credenciais; o módulo atua como uma camada de abstração entre a identidade do usuário e os recursos protegidos pelo ecossistema, resolvendo a fragmentação de segredos em sistemas distribuídos.
+
+\subsection{Mapeamento de Arquitetura e Provedor de Identidade (IdP)}
+
+\subsubsection{Responsabilidade Sistêmica e Federação}
+
+A arquitetura do \textit{Janus-IDP} é fundamentada no desacoplamento entre a gestão de identidades e o consumo de recursos. Como um servidor centralizado de autenticação e autorização, ele permite que aplicações satélites, como o \textit{ux-auditor-api}, o \textit{ux-auditor-dashboard} e a \textit{ux-auditor-extension}, deleguem a verificação de identidade, garantindo que nenhum segredo crítico (como \textit{hashes} de senhas) trafegue ou resida fora do domínio do IDP. Esta abordagem de Autenticação Centralizada (\textit{\sigla{SSO}{Single Sign-On}}) assegura que o auditor autentique-se uma única vez para obter acesso a múltiplos sistemas autorizados, otimizando a \textit{\sigla{UX}{User Experience}} sem comprometer a postura de segurança \cite{nielsen1994}.
+
+\subsubsection{Estrutura de Diretórios e Isolamento de Lógica}
+
+A organização interna do código do \textit{Janus-IDP} é projetada para o isolamento de preocupações (\textit{Separation of Concerns}). A lógica de interação com o usuário, incluindo as visões de \textit{login} e consentimento, reside em \texttt{src/views}, enquanto a gestão de estados de autorização é delegada ao motor \textit{core}. A persistência é gerida através de uma camada de infraestrutura que utiliza o \textit{\sigla{ORM}{Object-Relational Mapping}} Drizzle, garantindo que a lógica de negócio de identidade seja independente da implementação física do banco de dados PostgreSQL.
+
+\subsubsection{Padronização de Identidade e Controle de Acesso}
+
+Para evitar o acoplamento de credenciais, o \textit{Janus-IDP} utiliza a tabela \texttt{UserClient} para implementar um Controle de Acesso Baseado em Papéis (\textit{\sigla{RBAC}{Role-Based Access Control}}). Esta tabela funciona como um vínculo explícito que determina quais identidades possuem autorização para acessar aplicações específicas do ecossistema, garantindo que o IDP forneça apenas os dados estritamente necessários através de \textit{claims} padronizados.
+
+\subsection{Arquitetura de Persistência e Modelagem de Dados}
+
+A camada de persistência do \textit{Janus-IDP} foi projetada sob o paradigma relacional, utilizando o PostgreSQL para garantir propriedades \textit{\sigla{ACID}{Atomicity, Consistency, Isolation, Durability}}, fundamentais em sistemas de segurança \cite{date2019}. A modelagem é segmentada em quatro domínios de dados fundamentais:
+
+\begin{enumerate}
+    \item \textbf{Identidade (\texttt{User}):} Centraliza as credenciais e atributos do sujeito;
+    \item \textbf{Ecossistema de Clientes (\texttt{Client}):} Armazena metadados de aplicações autorizadas, como \textit{\sigla{URI}{Uniform Resource Identifier}} de redirecionamento e \textit{secrets};
+    \item \textbf{Vínculos de Acesso (\texttt{UserClient}):} Uma tabela de junção que implementa o RBAC, assegurando que um usuário só possa autenticar-se em aplicações para as quais possui permissão explícita;
+    \item \textbf{Estado Transitório (\texttt{OidcPayload}):} Uma estrutura genérica de alta performance para o armazenamento de \textit{grants}, códigos de autorização e sessões, utilizando campos de metadados em formato \textit{\sigla{JSON}{JavaScript Object Notation}} para suportar a flexibilidade exigida pelo motor OIDC.
+\end{enumerate}
+
+\subsubsection{Gestão de Ciclo de Vida e Segurança de Dados}
+
+A proteção de dados sensíveis é realizada por meio de funções de derivação de chave (\textit{\sigla{KDF}{Key Derivation Function}}). As senhas dos usuários nunca são armazenadas em texto claro; em vez disso, utiliza-se o algoritmo \textit{Bcrypt}, cuja resistência a ataques de força bruta é definida pelo custo computacional conforme a Equação \ref{eq:bcrypt}:
+
+\begin{equation}
+\label{eq:bcrypt}
+P(\text{crack}) = \frac{1}{2^n \cdot C}
+\end{equation}
+
+Onde $n$ é o comprimento da chave e $C$ o fator de custo (\textit{salt} + \textit{rounds}). Além disso, o \textit{Janus} implementa uma lógica de \textit{Lazy Deletion} para a limpeza de \textit{tokens} e sessões expiradas. Um registro é considerado logicamente inválido no momento em que a condição $T_{\text{atual}} > T_{\text{expira}}$ é satisfeita, sendo posteriormente removido por rotinas de manutenção para otimizar o desempenho do índice.
+
+\subsubsection{Camada de Abstração e Tipagem Estrita}
+
+Para mitigar riscos de \textit{SQL Injection} e garantir a manutenibilidade do código, a integração com o banco de dados é mediada pelo Drizzle ORM. Esta escolha tecnológica permite uma tipagem estrita (\textit{Type-Safety}) entre o esquema do banco de dados e as definições em TypeScript. A integridade referencial é reforçada por restrições de chave estrangeira com comportamento \texttt{ON DELETE CASCADE}, garantindo que, ao remover uma identidade central, todos os vínculos de acesso e sessões ativas sejam eliminados de forma atômica, prevenindo a existência de registros órfãos na infraestrutura de identidade.
+
+\subsection{Implementação de Protocolos: OIDC e OAuth 2.0}
+
+O \textit{Janus-IDP} implementa a extensão de identidade do OAuth 2.0, o protocolo \textit{\sigla{OIDC}{OpenID Connect}}, que adiciona uma camada de verificação de identidade sobre o fluxo de autorização \cite{openid2023}.
+
+\subsubsection{Fluxo de Autorização (Authorization Code com PKCE)}
+
+Nessa conjuntura, o sistema adota o \textit{Authorization Code Flow} reforçado com \textit{\sigla{PKCE}{Proof Key for Code Exchange}}, conforme especificado na \textit{\sigla{RFC}{Request for Comments}} 7636. Este fluxo é tecnicamente superior para aplicações \textit{\sigla{SPA}{Single Page Application}} e extensões de navegador, pois mitiga o risco de interceptação do código de autorização em dispositivos públicos ou redes inseguras.
+
+O ciclo de vida de uma requisição de autenticação segue rigorosamente as etapas de:
+
+\begin{itemize}
+    \item \textbf{Geração de Desafio:} O cliente gera um \texttt{code\_verifier} e seu respectivo \texttt{code\_challenge};
+    \item \textbf{Redirecionamento:} O usuário é enviado ao \textit{endpoint} \texttt{/auth} do \textit{Janus-IDP};
+    \item \textbf{Interação e Consentimento:} O servidor valida as credenciais e solicita permissão para os escopos requisitados;
+    \item \textbf{Troca Segura:} O código de autorização é trocado no \textit{endpoint} \texttt{/token}, onde o servidor valida o \texttt{code\_verifier} original através da operação matemática descrita na Equação \ref{eq:pkce}:
+\end{itemize}
+
+\begin{equation}
+\label{eq:pkce}
+\text{code\_challenge} = \text{BASE64URL-ENCODE}(\text{SHA256}(\text{code\_verifier}))
+\end{equation}
+
+\subsubsection{Ciclo de Vida do JWT e Claims Customizados}
+
+Os \textit{tokens} emitidos pelo \textit{Janus-IDP} seguem o padrão \textit{\sigla{JWT}{JSON Web Token}}. A estrutura destes \textit{tokens} inclui \textit{claims} essenciais como:
+
+\begin{itemize}
+    \item \texttt{sub} (\textit{Subject}): Identificador único do usuário;
+    \item \texttt{aud} (\textit{Audience}): O cliente ao qual o \textit{token} se destina;
+    \item \texttt{exp} (\textit{Expiration}): Tempo de vida do \textit{token}, configurado como 3600 segundos (1 hora) para o \textit{Access Token} para minimizar janelas de exposição.
+\end{itemize}
+
+Além dos campos padrão, o \textit{Janus} inclui metadados relativos ao papel do auditor no ecossistema, permitindo que os \textit{Resource Servers} tomem decisões de controle de acesso de forma descentralizada.
+
+\subsection{Criptografia e Segurança da Informação}
+
+A confiança mútua entre o IDP e os clientes é garantida pela aplicação rigorosa de criptografia de chave pública.
+
+\subsubsection{Assinatura e Validação Matemática}
+
+O \textit{Janus-IDP} utiliza o algoritmo RS256 (RSA \textit{Signature} com SHA-256) para a assinatura de \textit{tokens}. Matematicamente, o processo de assinatura $S$ de uma mensagem $M$ (composta pelo cabeçalho e \textit{payload} do JWT) utiliza a chave privada $(d, n)$:
+
+\begin{equation}
+S = M^d \pmod n
+\end{equation}
+
+Os módulos consumidores (\textit{\sigla{API}{Application Programming Interface}} e \textit{Dashboard}) validam a integridade e a autenticidade do \textit{token} utilizando a chave pública $(e, n)$ disponibilizada pelo IDP:
+
+\begin{equation}
+\text{Verificar}(S, H, K_{pub}) \implies M = S^e \pmod n
+\end{equation}
+
+\subsubsection{Gestão de Chaves e JWKS}
+
+O \textit{Janus-IDP} expõe suas chaves públicas através do padrão \textit{\sigla{JWKS}{JSON Web Key Set}} no \textit{endpoint} \texttt{/jwks}. Esta prática permite que os serviços satélites realizem a rotação de chaves sem necessidade de intervenção manual ou compartilhamento de segredos compartilhados, elevando o nível de segurança da infraestrutura de chaves (\textit{\sigla{PKI}{Public Key Infrastructure}}) do ecossistema.
+
+\subsection{Análise de Dependências e Justificativa Acadêmica}
+
+A seleção tecnológica para o \textit{Janus-IDP} foi guiada pela robustez e conformidade estrita com as RFCs da \textit{\sigla{IETF}{Internet Engineering Task Force}} e especificações da \textit{OpenID Foundation}.
+
+\subsubsection{Ecossistema de Segurança}
+
+A escolha do \textit{framework} \texttt{oidc-provider} (Node.js/TypeScript) justifica-se por sua maturidade e certificação oficial. A utilização de uma implementação certificada garante que vulnerabilidades comuns em implementações \textit{in-house} de protocolos complexos sejam evitadas. Complementarmente, o uso do Drizzle ORM oferece uma interface \textit{type-safe}, eliminando classes inteiras de erros de execução e injeções de \textit{SQL}.
+
+\subsubsection{Necessidade de um IdP Próprio}
+
+Insta salientar que a implementação de um IDP proprietário, em detrimento de soluções genéricas, fundamenta-se na necessidade de interoperabilidade multimodal assistida por \sigla{IA}{Inteligência Artificial}. Em sistemas que envolvem auditoria de UX e processamento de dados sensíveis por \textit{\sigla{LLM}{Large Language Models}}, o controle total sobre a emissão de \textit{tokens} e escopos de permissão é vital para manter a trilha de auditoria íntegra e garantir que os modelos de IA operem sob o princípio do privilégio mínimo.
+
+\subsection{Interface de Comunicação e SDKs}
+
+O \textit{Janus-IDP} não atua isoladamente; ele fornece a fundação para a integração de todo o ecossistema.
+
+\subsubsection{Integração e Resiliência}
+
+A comunicação com a \textit{ux-auditor-api} e o \textit{dashboard} é facilitada por um \textit{\sigla{SDK}{Software Development Kit}} de autenticação que abstrai a complexidade do \textit{handshake} OIDC. Para garantir a continuidade da sessão sem exigir \textit{logins} frequentes, o sistema implementa o uso de \textit{Refresh Tokens}, que possuem janelas de expiração mais longas (30 dias) e são armazenados sob rigorosos controles de segurança, como \texttt{httpOnly} e \texttt{sameSite: 'lax'}.
+
+\subsubsection{Revogação e Segurança de Sessão}
+
+O sistema utiliza uma abordagem de \textit{Resource Indicators} (RFC 8707) para garantir que os \textit{tokens} sejam emitidos no formato JWT, permitindo a validação local por \textit{Resource Servers} e reduzindo a latência. A revogação de acessos é gerida pela expiração curta de \textit{Access Tokens} e pela capacidade de invalidação de sessões na tabela \texttt{OidcPayload}, que utiliza uma lógica de \textit{Lazy Deletion} baseada na comparação $T_{\text{atual}} > T_{\text{expira}}$.
+
+\subsection{Análise de Fluxos e Modelagem de Dados}
+
+\subsubsection{Descrição do Fluxo de Mensagens}
+
+O processo de autenticação entre o Auditor, o \textit{Janus-IDP} e a API de Recursos pode ser detalhado em três fases críticas:
+
+\begin{enumerate}
+    \item \textbf{Iniciação:} O Auditor solicita acesso ao \textit{Client}, que redireciona a requisição para o \textit{Janus} com os parâmetros de escopo e desafio PKCE;
+    \item \textbf{Autorização:} Após a validação das credenciais, o \textit{Janus} persiste o estado na tabela \texttt{OidcPayload} e emite um código de autorização efêmero;
+    \item \textbf{Finalização:} O \textit{Client} troca este código por um conjunto de \textit{tokens}. O \textit{Janus} valida o vínculo na tabela \texttt{UserClient} antes da emissão final.
+\end{enumerate}
+
+% Diagrama de sequência de autenticação
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/diagrama_sequencia_auth.png}
+    \caption{Fluxo de Mensagens e Interação OIDC com PKCE no Janus-IDP. O diagrama de sequência detalha o processo de autenticação em três fases: iniciação com geração de desafio PKCE, autorização com validação de credenciais e consentimento, e finalização com troca segura do código de autorização por tokens JWT.}
+    \label{fig:fluxo_auth}
+\end{figure}
+
+\subsubsection{Resumo de Parâmetros de Persistência}
+
+\begin{table}[ht]
+\centering
+\caption{Parâmetros Técnicos da Camada de Persistência.}
+\label{tab:parametros_persistencia}
+\begin{tabular}{l|l|l}
+\hline
+\textbf{Parâmetro} & \textbf{Descrição} & \textbf{Importância Técnica} \\ \hline
+\texttt{expiresAt} & \textit{Timestamp} de expiração & Define a validade estrita da sessão. \\ \hline
+\texttt{consumedAt} & \textit{Flag} de consumo & Previne ataques de reuso (RFC 6749). \\ \hline
+\texttt{grantTypes} & \textit{Array} de fluxos & Restringe as operações por cliente. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Conclusão da Metodologia do Janus-IDP}
+
+O \textit{Janus-IDP} consolida-se como a base de confiança e o guardião das identidades do ecossistema, transformando a complexidade da gestão de acessos em uma camada de abstração segura e padronizada. Através de uma arquitetura baseada em Federação de Identidades que integra o rigor dos protocolos \textit{OpenID Connect} e OAuth 2.0, a robustez da persistência via Drizzle ORM e a integridade matemática da criptografia RSA-256, o sistema transcende a simples autenticação para atuar como um orquestrador de autorização granular.
+
+A metodologia implementada garante que o ciclo de vida de cada identidade, desde o \textit{handshake} inicial via PKCE até a emissão de \textit{JSON Web Tokens} enriquecidos com \textit{claims} semânticos, ocorra sob o princípio do privilégio mínimo. Em última análise, o provedor de identidade funciona como um nexo de segurança multimodal, permitindo que o ecossistema opere em um ambiente de \textit{Zero Trust}, onde a autenticidade do auditor e a integridade das sessões são garantidas por padrões criptográficos de nível industrial.
+
+\clearpage
+\section{Considerações sobre a Metodologia Geral}
+
+A metodologia detalhada consolida o ecossistema \textit{UX Auditor} como uma infraestrutura robusta e integrada para a análise da experiência do usuário, fundamentada em uma arquitetura orientada a eventos que garante o desacoplamento entre a coleta e o processamento de dados. Através da combinação de coleta não intrusiva via \textit{UX Auditor Extension} e a reconstrução fiel de sessões por meio do protocolo \textit{rrweb}, o sistema elimina a necessidade de gravação de vídeo, reduzindo o consumo de banda e preservando a privacidade dos usuários \cite{xu2021}.
+
+A robustez analítica do projeto é assegurada pela convergência de três camadas de inteligência: o cálculo determinístico de heurísticas de usabilidade, a detecção de anomalias cinemáticas via \textit{Machine Learning} e a interpretação semântica profunda através de modelos de linguagem de larga escala (\textit{LLMs}). Esta abordagem multimodal permite transmutar telemetria bruta em \textit{insights} psicométricos e narrativas qualitativas \cite{bharadwaja2025ml}, identificando estados como frustração e carga cognitiva com precisão científica \cite{nielsen1994}.
+
+A segurança e a integridade do ecossistema são garantidas pelo \textit{Janus-IDP}, que estabelece uma federação de identidades baseada nos protocolos \textit{OpenID Connect} (OIDC) e \textit{OAuth 2.0} \cite{openid2023}. O uso de criptografia assimétrica RS256, o fluxo \textit{Authorization Code} com \textit{PKCE} \cite{rfc7636} e a gestão rigorosa de \textit{tokens} JWT asseguram que a soberania dos dados e o princípio do privilégio mínimo sejam respeitados em todas as interações entre os componentes do sistema \cite{harder2024}.
+
+Em suma, o percurso metodológico adotado transcende a simples monitoria técnica, estabelecendo um instrumento de auditoria de \sigla{UX}{\textit{User Experience}} descentralizado e escalável. O sistema provê evidências técnicas irrefutáveis para a correção de falhas de acessibilidade e usabilidade \cite{shneiderman2016}, fundamentando melhorias de \textit{design} em dados concretos de uso cotidiano \cite{world2023web}.
+
